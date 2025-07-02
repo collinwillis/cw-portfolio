@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, useScroll, useTransform } from "framer-motion";
+import { motion, useScroll, useTransform, MotionValue } from "framer-motion";
 import { useRef } from "react";
 
 // Card data matching Jeton's design - all cards stack in center with depth variations
@@ -78,7 +78,7 @@ const cards = [
 
 interface CardProps {
   card: typeof cards[0];
-  scrollProgress: any;
+  scrollProgress: MotionValue<number>;
 }
 
 // Card component with proper scroll animations
