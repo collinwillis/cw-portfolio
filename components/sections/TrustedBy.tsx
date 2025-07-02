@@ -3,7 +3,7 @@
 import { motion, useScroll, useTransform } from "framer-motion";
 import { useRef } from "react";
 
-// Card data matching Jeton's design - positioned in radial layout
+// Card data matching Jeton's design - all cards stack in center with depth variations
 const cards = [
   {
     id: 1,
@@ -13,8 +13,11 @@ const cards = [
     bgColor: "bg-green-500",
     startX: -400,
     startY: -300,
-    finalX: -200,
-    finalY: -120
+    finalX: 0,
+    finalY: 0,
+    zIndex: 5,
+    finalScale: 1,
+    finalRotation: 0
   },
   {
     id: 2,
@@ -24,8 +27,11 @@ const cards = [
     bgColor: "bg-blue-500",
     startX: 400,
     startY: -300,
-    finalX: 180,
-    finalY: -80
+    finalX: 0,
+    finalY: 0,
+    zIndex: 4,
+    finalScale: 0.98,
+    finalRotation: 2
   },
   {
     id: 3,
@@ -35,8 +41,11 @@ const cards = [
     bgColor: "bg-purple-500",
     startX: -400,
     startY: 300,
-    finalX: -180,
-    finalY: 140
+    finalX: 0,
+    finalY: 0,
+    zIndex: 3,
+    finalScale: 0.96,
+    finalRotation: -2
   },
   {
     id: 4,
@@ -45,8 +54,11 @@ const cards = [
     bgColor: "bg-orange-500",
     startX: 400,
     startY: 300,
-    finalX: 160,
-    finalY: 160
+    finalX: 0,
+    finalY: 0,
+    zIndex: 2,
+    finalScale: 0.94,
+    finalRotation: 3
   },
   {
     id: 5,
@@ -57,7 +69,10 @@ const cards = [
     startX: 0,
     startY: -400,
     finalX: 0,
-    finalY: -200
+    finalY: 0,
+    zIndex: 1,
+    finalScale: 0.92,
+    finalRotation: -3
   }
 ];
 
@@ -95,7 +110,13 @@ function AnimatedCard({ card, scrollProgress }: CardProps) {
   const scale = useTransform(
     scrollProgress,
     [animationStart, animationEnd],
-    [0.8, 1]
+    [0.8, card.finalScale]
+  );
+  
+  const rotate = useTransform(
+    scrollProgress,
+    [animationStart, animationEnd],
+    [0, card.finalRotation]
   );
 
   // Card content based on type
@@ -103,17 +124,17 @@ function AnimatedCard({ card, scrollProgress }: CardProps) {
     switch (card.type) {
       case "exchange":
         return (
-          <div className="p-4 h-full flex flex-col justify-between">
-            <div className="flex items-center gap-2 mb-2">
-              <div className="w-6 h-6 bg-white rounded-full flex items-center justify-center">
-                <span className="text-green-600 text-xs font-bold">↗</span>
+          <div className="p-6 h-full flex flex-col justify-between">
+            <div className="flex items-center gap-3 mb-3">
+              <div className="w-8 h-8 bg-white rounded-full flex items-center justify-center">
+                <span className="text-green-600 text-sm font-bold">↗</span>
               </div>
-              <span className="text-xs text-white font-medium">Exchange</span>
+              <span className="text-sm text-white font-medium">Exchange</span>
             </div>
             <div>
-              <div className="text-xl font-bold text-white mb-1">{card.amount}</div>
-              <div className="text-xs text-white/70 mb-2">+ zł2,179.92</div>
-              <div className="px-2 py-1 bg-white/20 text-white text-xs rounded-full inline-block">
+              <div className="text-2xl font-bold text-white mb-2">{card.amount}</div>
+              <div className="text-sm text-white/70 mb-3">+ zł2,179.92</div>
+              <div className="px-3 py-1.5 bg-white/20 text-white text-sm rounded-full inline-block">
                 {card.status}
               </div>
             </div>
@@ -122,17 +143,17 @@ function AnimatedCard({ card, scrollProgress }: CardProps) {
         
       case "balance":
         return (
-          <div className="p-4 h-full flex flex-col justify-between">
-            <div className="flex items-center justify-between mb-2">
-              <div className="w-5 h-5 bg-white rounded-full flex items-center justify-center">
-                <span className="text-blue-600 text-xs font-bold">€</span>
+          <div className="p-6 h-full flex flex-col justify-between">
+            <div className="flex items-center justify-between mb-3">
+              <div className="w-7 h-7 bg-white rounded-full flex items-center justify-center">
+                <span className="text-blue-600 text-sm font-bold">€</span>
               </div>
-              <span className="text-xs text-white">{card.currency}</span>
+              <span className="text-sm text-white">{card.currency}</span>
             </div>
             <div>
-              <div className="text-xl font-bold text-white mb-1">{card.amount}</div>
-              <div className="text-xs text-white/70 mb-2">Balance: €4,921.22</div>
-              <button className="w-full py-1.5 bg-white text-blue-600 text-xs rounded-lg font-medium">
+              <div className="text-2xl font-bold text-white mb-2">{card.amount}</div>
+              <div className="text-sm text-white/70 mb-3">Balance: €4,921.22</div>
+              <button className="w-full py-2 bg-white text-blue-600 text-sm rounded-lg font-medium">
                 Send
               </button>
             </div>
@@ -141,21 +162,21 @@ function AnimatedCard({ card, scrollProgress }: CardProps) {
         
       case "profile":
         return (
-          <div className="p-4 h-full flex flex-col justify-between">
-            <div className="flex items-center gap-2 mb-2">
-              <div className="w-8 h-8 bg-white rounded-full flex items-center justify-center">
-                <span className="text-purple-600 text-xs font-bold">
+          <div className="p-6 h-full flex flex-col justify-between">
+            <div className="flex items-center gap-3 mb-3">
+              <div className="w-10 h-10 bg-white rounded-full flex items-center justify-center">
+                <span className="text-purple-600 text-sm font-bold">
                   {card.user?.split(' ').map((n: string) => n[0]).join('')}
                 </span>
               </div>
-              <div className="text-xs font-medium text-white">{card.user}</div>
+              <div className="text-sm font-medium text-white">{card.user}</div>
             </div>
             <div>
-              <div className="flex items-center gap-1 text-xs text-white/70 mb-2">
+              <div className="flex items-center gap-2 text-sm text-white/70 mb-3">
                 <span>🔒</span>
                 <span>{card.status}</span>
               </div>
-              <button className="w-full py-1.5 bg-white text-purple-600 text-xs rounded-lg font-medium">
+              <button className="w-full py-2 bg-white text-purple-600 text-sm rounded-lg font-medium">
                 Send
               </button>
             </div>
@@ -202,10 +223,17 @@ function AnimatedCard({ card, scrollProgress }: CardProps) {
 
   return (
     <motion.div
-      style={{ x, y, opacity, scale }}
-      className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-20"
+      style={{ 
+        x, 
+        y, 
+        opacity, 
+        scale, 
+        rotate,
+        zIndex: card.zIndex 
+      }}
+      className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
     >
-      <div className={`w-52 h-32 ${card.bgColor} rounded-xl shadow-2xl overflow-hidden`}>
+      <div className={`w-[264px] h-[192px] ${card.bgColor} rounded-2xl shadow-2xl overflow-hidden`}>
         {renderCardContent()}
       </div>
     </motion.div>
@@ -221,9 +249,9 @@ export default function TrustedBy() {
     offset: ["start end", "end start"]
   });
 
-  // Heading transforms - subtle scale down as cards animate in
-  const headingScale = useTransform(scrollYProgress, [0.3, 0.8], [1, 0.85]);
-  const headingOpacity = useTransform(scrollYProgress, [0.6, 0.9], [1, 0.7]);
+  // Heading transforms - scale down to match Jeton's exact proportions (0.3618)
+  const headingScale = useTransform(scrollYProgress, [0.3, 0.8], [1, 0.3618]);
+  const headingOpacity = useTransform(scrollYProgress, [0.6, 0.9], [1, 0]);
 
   return (
     <section 
@@ -233,22 +261,22 @@ export default function TrustedBy() {
       {/* Sticky container that pins the content */}
       <div className="sticky top-0 h-screen flex items-center justify-center overflow-hidden">
         
-        {/* Centered headline that stays pinned */}
+        {/* Centered headline that gets covered by cards */}
         <motion.div
           style={{
             scale: headingScale,
             opacity: headingOpacity
           }}
-          className="relative z-10 text-center"
+          className="relative z-0 text-center"
         >
-          <h2 className="text-7xl font-bold leading-tight text-red-500">
+          <h2 className="text-8xl font-bold leading-tight text-red-500">
             Trusted by
             <br />
             leading teams
           </h2>
         </motion.div>
 
-        {/* Animated cards that cluster around the headline */}
+        {/* Animated cards that stack on top of the headline */}
         <div className="absolute inset-0">
           {cards.map((card) => (
             <AnimatedCard
