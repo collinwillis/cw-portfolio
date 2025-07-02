@@ -4,19 +4,39 @@ import { useEffect, useRef, useState, useMemo } from 'react';
 import Matter from 'matter-js';
 import useMeasure from 'react-use-measure';
 import { 
-  SiReact, 
-  SiNextdotjs, 
-  SiTypescript, 
-  SiTailwindcss, 
-  SiNodedotjs, 
-  SiPython, 
-  SiJavascript, 
-  SiGit, 
-  SiAwsamplify, 
+  SiJavascript,
+  SiTypescript,
+  SiDart,
+  SiOpenjdk,
+  SiSharp,
+  SiNodedotjs,
+  SiPython,
+  SiReact,
+  SiNextdotjs,
+  SiAngular,
+  SiSvelte,
+  SiFlutter,
+  SiRedux,
+  SiSpring,
+  SiExpress,
+  SiDotnet,
+  SiHtml5,
+  SiCss3,
+  SiTailwindcss,
+  SiGit,
   SiDocker,
+  SiNpm,
+  SiYarn,
+  SiBun,
+  SiFigma,
+  SiAdobe,
+  SiFirebase,
   SiPostgresql,
-  SiMongodb
+  SiMysql,
+  SiMongodb,
+  SiSupabase
 } from 'react-icons/si';
+import { TbBrandReactNative } from 'react-icons/tb';
 
 interface Technology {
   name: string;
@@ -38,24 +58,45 @@ const Technologies = () => {
   const runnerRef = useRef<Matter.Runner | null>(null);
   const ballsRef = useRef<TechBall[]>([]);
   const iconsContainerRef = useRef<HTMLDivElement>(null);
+  const topWallRef = useRef<Matter.Body | null>(null);
   const [ref, bounds] = useMeasure();
   const [isInView, setIsInView] = useState(false);
   const [ballPositions, setBallPositions] = useState<{ [key: string]: { x: number; y: number; angle: number } }>({});
 
   // Technology data with React Icons
   const technologies = useMemo<Technology[]>(() => [
-    { name: 'React', icon: SiReact, color: '#61DAFB' },
-    { name: 'Next.js', icon: SiNextdotjs, color: '#000000' },
+    { name: 'JavaScript', icon: SiJavascript, color: '#F7DF1E' },
     { name: 'TypeScript', icon: SiTypescript, color: '#3178C6' },
-    { name: 'Tailwind CSS', icon: SiTailwindcss, color: '#06B6D4' },
+    { name: 'Dart', icon: SiDart, color: '#0175C2' },
+    { name: 'Java', icon: SiOpenjdk, color: '#ED8B00' },
+    { name: 'C#', icon: SiSharp, color: '#239120' },
     { name: 'Node.js', icon: SiNodedotjs, color: '#339933' },
     { name: 'Python', icon: SiPython, color: '#3776AB' },
-    { name: 'JavaScript', icon: SiJavascript, color: '#F7DF1E' },
+    { name: 'ReactJS', icon: SiReact, color: '#61DAFB' },
+    { name: 'React Native', icon: TbBrandReactNative, color: '#20232A' },
+    { name: 'NextJS', icon: SiNextdotjs, color: '#000000' },
+    { name: 'AngularJS', icon: SiAngular, color: '#DD0031' },
+    { name: 'Svelte', icon: SiSvelte, color: '#FF3E00' },
+    { name: 'Flutter', icon: SiFlutter, color: '#02569B' },
+    { name: 'Redux', icon: SiRedux, color: '#764ABC' },
+    { name: 'Spring Boot', icon: SiSpring, color: '#6DB33F' },
+    { name: 'Express', icon: SiExpress, color: '#000000' },
+    { name: '.NET', icon: SiDotnet, color: '#512BD4' },
+    { name: 'HTML', icon: SiHtml5, color: '#E34F26' },
+    { name: 'CSS', icon: SiCss3, color: '#1572B6' },
+    { name: 'Tailwind CSS', icon: SiTailwindcss, color: '#06B6D4' },
     { name: 'Git', icon: SiGit, color: '#F05032' },
-    { name: 'AWS', icon: SiAwsamplify, color: '#FF9900' },
     { name: 'Docker', icon: SiDocker, color: '#2496ED' },
-    { name: 'PostgreSQL', icon: SiPostgresql, color: '#336791' },
-    { name: 'MongoDB', icon: SiMongodb, color: '#47A248' }
+    { name: 'npm', icon: SiNpm, color: '#CB3837' },
+    { name: 'Yarn', icon: SiYarn, color: '#2C8EBB' },
+    { name: 'Bun', icon: SiBun, color: '#000000' },
+    { name: 'Figma', icon: SiFigma, color: '#F24E1E' },
+    { name: 'Adobe Suite', icon: SiAdobe, color: '#FF0000' },
+    { name: 'Firebase', icon: SiFirebase, color: '#FFCA28' },
+    { name: 'PostgresSQL', icon: SiPostgresql, color: '#336791' },
+    { name: 'SQL', icon: SiMysql, color: '#4479A1' },
+    { name: 'MongoDB', icon: SiMongodb, color: '#47A248' },
+    { name: 'Supabase', icon: SiSupabase, color: '#3ECF8E' }
   ], []);
 
   // Update ball positions for icons
@@ -79,11 +120,11 @@ const Technologies = () => {
 
     const width = bounds.width;
     const height = bounds.height;
-    const ballRadius = 32; // 64px diameter
+    const ballRadius = 45; // 90px diameter
 
     // Create engine with custom gravity
     const engine = Matter.Engine.create();
-    engine.world.gravity.y = 0.8;
+    engine.world.gravity.y = 1.5;
 
     // Create renderer (hidden)
     const render = Matter.Render.create({
@@ -100,7 +141,7 @@ const Technologies = () => {
       }
     });
 
-    // Create boundaries
+    // Create initial boundaries (without top wall)
     const walls = [
       // Bottom
       Matter.Bodies.rectangle(width / 2, height - 10, width, 20, { 
@@ -119,10 +160,17 @@ const Technologies = () => {
       })
     ];
 
+    // Create top wall but don't add it initially
+    const topWall = Matter.Bodies.rectangle(width / 2, 10, width, 20, { 
+      isStatic: true,
+      render: { fillStyle: 'transparent' }
+    });
+    topWallRef.current = topWall;
+
     // Create balls with staggered drop timing
     const balls: TechBall[] = technologies.map((tech, index) => {
-      const x = Math.random() * (width - 100) + 50;
-      const y = -ballRadius - (index * 80); // Stagger vertically
+      const x = Math.random() * (width - ballRadius * 2 - 40) + ballRadius + 20;
+      const y = -ballRadius - (index * 100); // Stagger vertically with more spacing
       
       const body = Matter.Bodies.circle(x, y, ballRadius, {
         restitution: 0.6,
@@ -150,12 +198,19 @@ const Technologies = () => {
       }
     });
 
-    // Add all bodies to world
+    // Add all bodies to world (without top wall initially)
     Matter.Composite.add(engine.world, [
       ...walls,
       ...balls.map(ball => ball.body),
       mouseConstraint
     ]);
+
+    // Add top wall after balls have had time to fall (3 seconds)
+    setTimeout(() => {
+      if (engineRef.current && topWallRef.current) {
+        Matter.Composite.add(engineRef.current.world, topWallRef.current);
+      }
+    }, 3000);
 
     // Start simulation
     Matter.Render.run(render);
@@ -219,12 +274,10 @@ const Technologies = () => {
       <div className="relative z-20 pt-16 pb-8 pointer-events-none">
         <div className="container mx-auto px-4 text-center">
           <h2 className="text-4xl md:text-5xl font-bold text-gray-900 mb-4">
-            Technologies
+            Tech Toolkit
           </h2>
-          <p className="text-lg text-gray-600 max-w-md mx-auto leading-relaxed">
-            Interactive technologies I work with daily.
-            <br />
-            Drag them around and watch the physics!
+          <p className="text-lg text-gray-600 leading-relaxed">
+            The technologies I work with daily.
           </p>
         </div>
       </div>
@@ -255,26 +308,32 @@ const Technologies = () => {
                 key={ball.id}
                 className="absolute transition-none"
                 style={{
-                  left: position.x - 32,
-                  top: position.y - 32,
+                  left: position.x - 45,
+                  top: position.y - 45,
                   transform: `rotate(${position.angle}rad)`,
-                  width: 64,
-                  height: 64
+                  width: 90,
+                  height: 90
                 }}
               >
                 {/* Ball Background */}
                 <div 
-                  className="w-16 h-16 rounded-full shadow-lg flex items-center justify-center"
+                  className="w-[90px] h-[90px] rounded-full shadow-lg flex items-center justify-center"
                   style={{ 
                     backgroundColor: ball.tech.color,
-                    boxShadow: '0 8px 32px rgba(0, 0, 0, 0.12), 0 2px 8px rgba(0, 0, 0, 0.08)'
+                    boxShadow: '0 12px 40px rgba(0, 0, 0, 0.15), 0 4px 12px rgba(0, 0, 0, 0.1)'
                   }}
                 >
                   {/* Icon */}
                   <IconComponent 
-                    size={28} 
-                    className={ball.tech.color === '#F7DF1E' || ball.tech.color === '#FF9900' ? 'text-black' : 'text-white'}
-                  />
+                      size={36} 
+                      className={[
+                        '#F7DF1E', // JavaScript
+                        '#ED8B00', // Java
+                        '#FFCA28', // Firebase
+                        '#FF0000', // Adobe
+                        '#F24E1E'  // Figma
+                      ].includes(ball.tech.color) ? 'text-black' : 'text-white'}
+                    />
                 </div>
               </div>
             );
