@@ -57,30 +57,30 @@ interface TaglineItemProps {
 
 function TaglineItem({ tagline, scrollProgress, index }: TaglineItemProps) {
   // Sequential appearance - each item waits for previous to settle
-  const itemDelay = index * 0.25; // 25% spacing between items
+  const itemDelay = index * 0.22; // Slightly tighter timing
   const animationStart = itemDelay;
-  const settlePoint = animationStart + 0.15; // Fast settle time
-  const animationEnd = animationStart + 0.2; // Quick total animation
+  const settlePoint = animationStart + 0.12; // Faster settle
+  const animationEnd = animationStart + 0.18; // Snappier total animation
   
-  // Fast, snappy opacity reveal
+  // Instant opacity reveal for maximum impact
   const opacity = useTransform(
     scrollProgress,
-    [animationStart, animationStart + 0.05],
+    [animationStart, animationStart + 0.03],
     [0, 1]
   );
   
-  // Bouncy Y animation - starts from below, overshoots, then settles
+  // Enhanced bouncy Y animation with more dramatic overshoot
   const y = useTransform(
     scrollProgress,
     [animationStart, settlePoint, animationEnd],
-    [120, -8, 0] // Overshoot then settle for bounce effect
+    [150, -12, 0] // Bigger entrance, more overshoot
   );
   
-  // Scale with collision bounce effect
+  // More pronounced scale bounce for collision effect
   const scale = useTransform(
     scrollProgress,
     [animationStart, settlePoint, animationEnd],
-    [0.7, 1.1, 1.0] // Scale up past target, then settle
+    [0.6, 1.15, 1.0] // More dramatic scale bounce
   );
 
   return (
@@ -92,31 +92,42 @@ function TaglineItem({ tagline, scrollProgress, index }: TaglineItemProps) {
       }}
       transition={{
         type: "spring",
-        damping: 15,
-        stiffness: 300,
-        mass: 0.8
+        damping: 12,
+        stiffness: 350,
+        mass: 0.7
       }}
-      className="flex items-center justify-center gap-6"
+      className="flex items-center justify-center gap-8"
     >
-      {/* Icon card with enhanced bounce styling */}
+      {/* Larger, more prominent icon card */}
       <motion.div 
-        className={`w-16 h-16 ${tagline.bgColor} rounded-2xl flex items-center justify-center text-white shadow-xl`}
+        className={`w-24 h-24 ${tagline.bgColor} rounded-3xl flex items-center justify-center text-white shadow-2xl`}
         style={{ 
-          boxShadow: `0 12px 40px ${tagline.color}25, 0 6px 20px ${tagline.color}20`
+          boxShadow: `0 20px 60px ${tagline.color}30, 0 8px 30px ${tagline.color}25, inset 0 1px 0 rgba(255,255,255,0.2)`
         }}
-        whileHover={{ scale: 1.05 }}
-        transition={{ type: "spring", stiffness: 400, damping: 10 }}
+        whileHover={{ 
+          scale: 1.08,
+          boxShadow: `0 25px 80px ${tagline.color}40, 0 10px 40px ${tagline.color}30`
+        }}
+        transition={{ type: "spring", stiffness: 500, damping: 15 }}
       >
-        {tagline.icon}
+        <div className="scale-125">
+          {tagline.icon}
+        </div>
       </motion.div>
       
-      {/* Typography with collision emphasis */}
+      {/* Larger, bolder typography with premium styling */}
       <motion.span 
-        className="text-7xl font-bold tracking-tight text-gray-900"
+        className="text-8xl font-black tracking-tighter text-gray-900"
         style={{
-          letterSpacing: "-0.03em",
-          fontWeight: 700
+          letterSpacing: "-0.04em",
+          fontWeight: 900,
+          textShadow: "0 2px 4px rgba(0,0,0,0.1)"
         }}
+        whileHover={{
+          scale: 1.02,
+          textShadow: "0 4px 8px rgba(0,0,0,0.15)"
+        }}
+        transition={{ type: "spring", stiffness: 400, damping: 20 }}
       >
         {tagline.label}
       </motion.span>
@@ -141,8 +152,8 @@ export default function TaglineIcons() {
       {/* Sticky container with faster scroll hijacking */}
       <div className="sticky top-0 h-screen flex items-center justify-center overflow-hidden">
         
-        {/* Vertical column with even spacing */}
-        <div className="flex flex-col items-center justify-center space-y-16">
+        {/* Vertical column with generous spacing for larger items */}
+        <div className="flex flex-col items-center justify-center space-y-20">
           {taglines.map((tagline, index) => (
             <TaglineItem
               key={tagline.id}
