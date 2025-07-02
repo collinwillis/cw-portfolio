@@ -289,7 +289,7 @@ const Technologies = () => {
         Matter.Engine.clear(engineRef.current);
       }
     };
-  }, [bounds.width, bounds.height, isInView, technologies]);
+  }, [bounds.width, bounds.height, isInView, technologies, ballRadius]);
 
   // Handle ball size changes on mobile/desktop switch without recreating physics
   useEffect(() => {
@@ -329,13 +329,13 @@ const Technologies = () => {
   return (
     <section 
       ref={sectionRef}
-      className="relative min-h-[600px] bg-white overflow-hidden"
+      className="relative min-h-[600px] bg-background overflow-hidden"
     >
       {/* Header Content */}
       <div className="relative z-20 pt-16 pb-8 pointer-events-none">
         <div className="container mx-auto px-4 text-center">
           <motion.h2 
-            className="text-6xl md:text-7xl font-bold text-red-500 mb-4"
+            className="text-6xl md:text-7xl font-bold text-primary mb-4"
             initial={{ opacity: 0, y: 30, scale: 0.95 }}
             whileInView={{ 
               opacity: 1, 
@@ -343,7 +343,7 @@ const Technologies = () => {
               scale: 1,
               transition: {
                 duration: 0.8,
-                ease: [0.25, 0.46, 0.45, 0.94], // Apple's signature easing
+                ease: [0.25, 0.46, 0.45, 0.94],
                 delay: 0.1
               }
             }}
@@ -352,7 +352,7 @@ const Technologies = () => {
             My Tech Stack
           </motion.h2>
           <motion.p 
-            className="text-xl text-gray-600 leading-relaxed"
+            className="text-xl text-muted-foreground leading-relaxed"
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ 
               opacity: 1, 

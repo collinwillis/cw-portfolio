@@ -10,7 +10,7 @@ const cards = [
     type: "exchange",
     amount: "€500.00",
     status: "Approved",
-    bgColor: "bg-green-500",
+    bgColor: "bg-secondary-green",
     startX: -400,
     startY: -300,
     finalX: 0,
@@ -24,7 +24,7 @@ const cards = [
     type: "balance",
     amount: "€100",
     currency: "EUR",
-    bgColor: "bg-blue-500",
+    bgColor: "bg-secondary-blue",
     startX: 400,
     startY: -300,
     finalX: 0,
@@ -38,7 +38,7 @@ const cards = [
     type: "profile",
     user: "Jane Thomas",
     status: "Secure payment",
-    bgColor: "bg-purple-500",
+    bgColor: "bg-secondary-purple",
     startX: -400,
     startY: 300,
     finalX: 0,
@@ -51,7 +51,7 @@ const cards = [
     id: 4,
     type: "notification",
     message: "Enjoy the coffee!",
-    bgColor: "bg-orange-500",
+    bgColor: "bg-secondary-orange",
     startX: 400,
     startY: 300,
     finalX: 0,
@@ -65,7 +65,7 @@ const cards = [
     type: "payment",
     user: "Alex Chen",
     status: "Processing",
-    bgColor: "bg-gray-200",
+    bgColor: "bg-neutral-200",
     startX: 0,
     startY: -400,
     finalX: 0,
@@ -127,7 +127,7 @@ function AnimatedCard({ card, scrollProgress }: CardProps) {
           <div className="p-6 h-full flex flex-col justify-between">
             <div className="flex items-center gap-3 mb-3">
               <div className="w-8 h-8 bg-white rounded-full flex items-center justify-center">
-                <span className="text-green-600 text-sm font-bold">↗</span>
+                <span className="text-secondary-green text-sm font-bold">↗</span>
               </div>
               <span className="text-sm text-white font-medium">Exchange</span>
             </div>
@@ -146,14 +146,14 @@ function AnimatedCard({ card, scrollProgress }: CardProps) {
           <div className="p-6 h-full flex flex-col justify-between">
             <div className="flex items-center justify-between mb-3">
               <div className="w-7 h-7 bg-white rounded-full flex items-center justify-center">
-                <span className="text-blue-600 text-sm font-bold">€</span>
+                <span className="text-secondary-blue text-sm font-bold">€</span>
               </div>
               <span className="text-sm text-white">{card.currency}</span>
             </div>
             <div>
               <div className="text-2xl font-bold text-white mb-2">{card.amount}</div>
               <div className="text-sm text-white/70 mb-3">Balance: €4,921.22</div>
-              <button className="w-full py-2 bg-white text-blue-600 text-sm rounded-lg font-medium">
+              <button className="w-full py-2 bg-white text-secondary-blue text-sm rounded-lg font-medium">
                 Send
               </button>
             </div>
@@ -165,7 +165,7 @@ function AnimatedCard({ card, scrollProgress }: CardProps) {
           <div className="p-6 h-full flex flex-col justify-between">
             <div className="flex items-center gap-3 mb-3">
               <div className="w-10 h-10 bg-white rounded-full flex items-center justify-center">
-                <span className="text-purple-600 text-sm font-bold">
+                <span className="text-secondary-purple text-sm font-bold">
                   {card.user?.split(' ').map((n: string) => n[0]).join('')}
                 </span>
               </div>
@@ -176,7 +176,7 @@ function AnimatedCard({ card, scrollProgress }: CardProps) {
                 <span>🔒</span>
                 <span>{card.status}</span>
               </div>
-              <button className="w-full py-2 bg-white text-purple-600 text-sm rounded-lg font-medium">
+              <button className="w-full py-2 bg-white text-secondary-purple text-sm rounded-lg font-medium">
                 Send
               </button>
             </div>
@@ -188,7 +188,7 @@ function AnimatedCard({ card, scrollProgress }: CardProps) {
           <div className="p-6 h-full flex flex-col justify-between">
             <div className="flex items-center gap-3 mb-3">
               <div className="w-8 h-8 bg-white rounded-lg flex items-center justify-center">
-                <span className="text-orange-600 text-sm">☕</span>
+                <span className="text-secondary-orange text-sm">☕</span>
               </div>
               <span className="text-sm font-medium text-white">{card.message}</span>
             </div>
@@ -203,16 +203,16 @@ function AnimatedCard({ card, scrollProgress }: CardProps) {
         return (
           <div className="p-6 h-full flex flex-col justify-between">
             <div className="flex items-center gap-3 mb-3">
-              <div className="w-10 h-10 bg-gray-800 rounded-full flex items-center justify-center">
+              <div className="w-10 h-10 bg-neutral-800 rounded-full flex items-center justify-center">
                 <span className="text-white text-sm font-bold">
                   {card.user?.split(' ').map((n: string) => n[0]).join('')}
                 </span>
               </div>
-              <div className="text-sm font-medium text-gray-800">{card.user}</div>
+              <div className="text-sm font-medium text-neutral-800">{card.user}</div>
             </div>
             <div>
-              <div className="text-sm text-gray-600 mb-3">{card.status}</div>
-              <button className="w-full py-2 bg-gray-800 text-white text-sm rounded-lg font-medium">
+              <div className="text-sm text-neutral-600 mb-3">{card.status}</div>
+              <button className="w-full py-2 bg-neutral-800 text-white text-sm rounded-lg font-medium">
                 Process
               </button>
             </div>
@@ -256,7 +256,7 @@ export default function TrustedBy() {
   return (
     <section 
       ref={containerRef} 
-      className="relative h-[400vh] bg-white"
+      className="relative h-[400vh] bg-background"
     >
       {/* Sticky container that pins the content */}
       <div className="sticky top-0 h-screen flex items-center justify-center overflow-hidden">
@@ -269,7 +269,7 @@ export default function TrustedBy() {
           }}
           className="relative z-0 text-center"
         >
-          <h2 className="text-8xl font-bold leading-tight text-red-500">
+          <h2 className="text-8xl font-bold leading-tight text-primary">
             Trusted by
             <br />
             leading teams

@@ -6,9 +6,9 @@ import { ArrowRight, Mail } from "lucide-react";
 
 export default function Hero() {
   return (
-    <section className="relative h-screen overflow-hidden" style={{ background: 'linear-gradient(135deg, #FF6B47 0%, #FF8A3D 100%)' }}>
+    <section className="relative h-screen overflow-hidden" style={{ background: 'var(--gradient-primary)' }}>
       {/* Background gradient overlay for depth */}
-      <div className="absolute inset-0 opacity-80" style={{ background: 'linear-gradient(135deg, #F687B3 0%, #FF6B47 50%, #FF8A3D 100%)' }} />
+      <div className="absolute inset-0 opacity-80" style={{ background: 'var(--gradient-hero)' }} />
       
       {/* Animated background shapes inspired by reference */}
       <div className="absolute inset-0 overflow-hidden">
@@ -61,8 +61,7 @@ export default function Hero() {
               initial={{ opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 1, delay: 0.6, ease: "easeOut" }}
-              className="text-xl md:text-2xl font-medium"
-              style={{ color: 'rgba(255, 255, 255, 0.9)' }}
+              className="text-xl md:text-2xl font-medium text-white/90"
             >
               Full Stack Developer — Product-driven & design-minded.
             </motion.p>
@@ -77,11 +76,7 @@ export default function Hero() {
               {/* Primary CTA with gradient */}
               <Button
                 size="lg"
-                className="font-semibold px-8 py-4 text-lg rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 group border-0"
-                style={{ 
-                  background: 'linear-gradient(135deg, #ffffff 0%, #f8fafc 100%)',
-                  color: '#FF6B47'
-                }}
+                className="font-semibold px-8 py-4 text-lg rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 group border-0 bg-white text-primary hover:bg-neutral-50"
               >
                 View My Work
                 <ArrowRight className="ml-2 h-5 w-5 group-hover:translate-x-1 transition-transform duration-300" />
@@ -91,15 +86,7 @@ export default function Hero() {
               <Button
                 variant="outline"
                 size="lg"
-                className="border-2 border-white/80 text-white hover:bg-white font-medium px-8 py-4 text-lg rounded-xl backdrop-blur-sm bg-white/10 transition-all duration-300 hover:border-white"
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.color = '#FF6B47';
-                  e.currentTarget.style.backgroundColor = 'white';
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.color = 'white';
-                  e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.1)';
-                }}
+                className="border-2 border-white/80 text-white hover:bg-white hover:text-primary font-medium px-8 py-4 text-lg rounded-xl backdrop-blur-sm bg-white/10 transition-all duration-300 hover:border-white"
               >
                 <Mail className="mr-2 h-5 w-5" />
                 Get In Touch
