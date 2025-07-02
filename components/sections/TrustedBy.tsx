@@ -185,15 +185,15 @@ function AnimatedCard({ card, scrollProgress }: CardProps) {
         
       case "notification":
         return (
-          <div className="p-4 h-full flex flex-col justify-between">
-            <div className="flex items-center gap-2 mb-2">
-              <div className="w-6 h-6 bg-white rounded-lg flex items-center justify-center">
-                <span className="text-orange-600 text-xs">☕</span>
+          <div className="p-6 h-full flex flex-col justify-between">
+            <div className="flex items-center gap-3 mb-3">
+              <div className="w-8 h-8 bg-white rounded-lg flex items-center justify-center">
+                <span className="text-orange-600 text-sm">☕</span>
               </div>
-              <span className="text-xs font-medium text-white">{card.message}</span>
+              <span className="text-sm font-medium text-white">{card.message}</span>
             </div>
-            <div className="w-full h-12 bg-white/20 rounded-lg flex items-center justify-center">
-              <span className="text-white/70 text-xs">Coffee Image</span>
+            <div className="w-full h-16 bg-white/20 rounded-lg flex items-center justify-center">
+              <span className="text-white/70 text-sm">Coffee Image</span>
             </div>
           </div>
         );
@@ -201,18 +201,18 @@ function AnimatedCard({ card, scrollProgress }: CardProps) {
       case "payment":
       default:
         return (
-          <div className="p-4 h-full flex flex-col justify-between">
-            <div className="flex items-center gap-2 mb-2">
-              <div className="w-8 h-8 bg-gray-800 rounded-full flex items-center justify-center">
-                <span className="text-white text-xs font-bold">
+          <div className="p-6 h-full flex flex-col justify-between">
+            <div className="flex items-center gap-3 mb-3">
+              <div className="w-10 h-10 bg-gray-800 rounded-full flex items-center justify-center">
+                <span className="text-white text-sm font-bold">
                   {card.user?.split(' ').map((n: string) => n[0]).join('')}
                 </span>
               </div>
-              <div className="text-xs font-medium text-gray-800">{card.user}</div>
+              <div className="text-sm font-medium text-gray-800">{card.user}</div>
             </div>
             <div>
-              <div className="text-xs text-gray-600 mb-2">{card.status}</div>
-              <button className="w-full py-1.5 bg-gray-800 text-white text-xs rounded-lg font-medium">
+              <div className="text-sm text-gray-600 mb-3">{card.status}</div>
+              <button className="w-full py-2 bg-gray-800 text-white text-sm rounded-lg font-medium">
                 Process
               </button>
             </div>
