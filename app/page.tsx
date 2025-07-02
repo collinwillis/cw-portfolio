@@ -1,6 +1,7 @@
 import Hero from "@/components/sections/Hero";
 import TrustedBy from "@/components/sections/TrustedBy";
 import TaglineIcons from "@/components/sections/TaglineIcons";
+import Technologies from "@/components/sections/Technologies";
 
 export default function Home() {
   return (
@@ -8,6 +9,7 @@ export default function Home() {
       <Hero />
       <TrustedBy />
       <TaglineIcons />
+      <Technologies />
     </main>
   );
 }
