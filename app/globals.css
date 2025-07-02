@@ -1,6 +1,3 @@
-/* Import Google Fonts - Inter */
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
-
 @import "tailwindcss";
 @import "tw-animate-css";
 
@@ -112,7 +109,7 @@
     font-family: var(--font-display);
     font-weight: 600;
     line-height: 1.2;
-    color: var(--neutral-dark-gray);
+    color: var(--color-neutral-dark-gray);
   }
 
   /* Ensure proper font loading */
