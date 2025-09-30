@@ -1,7 +1,7 @@
 // Animation configuration constants - Match Jeton's exact timing
 export const ANIMATION_CONFIG = {
-  SCROLL_DISTANCE_MULTIPLIER: 1.6,    // Complete in 160vh of scroll (200vh - 40vh margin)
-  TAGLINE_START_THRESHOLD: 0.4,       // Taglines start at 40% progress for smooth blending
+  SCROLL_DISTANCE_MULTIPLIER: 1.4,    // Complete in 140vh of scroll for tighter animation
+  TAGLINE_START_THRESHOLD: 0.5,       // Taglines start at 50% progress for smooth blending
   SCALE_START: 2,                     // Initial title scale
   SCALE_END: 0.5,                     // Final title scale
   TRANSITION_DURATION: '0s',          // Instant for scroll-based

@@ -76,32 +76,38 @@ export const getSnippetTransform = (
   // Responsive starting positions
   let startPositions: { x: number; y: number }[];
 
+  // Calculate card dimensions to ensure they start fully off-screen
+  // Add card width/height to the offset to ensure complete off-screen positioning
+  const cardWidthOffset = 120; // Half of max card width (~240px)
+  const cardHeightOffset = 70; // Half of max card height (~140px)
+
   if (isMobile) {
-    // Mobile: Cards start from closer positions for smoother animation
+    // Mobile: Cards start completely off-screen with buffer
     startPositions = [
-      { x: -vw * 0.35, y: -vh * 0.25 },   // Left top
-      { x: vw * 0.35, y: -vh * 0.25 },    // Right top
-      { x: vw * 0.35, y: vh * 0.25 },     // Right bottom
-      { x: -vw * 0.35, y: vh * 0.25 },    // Left bottom
-      { x: -vw * 0.4, y: 0 },             // Far left center
+      { x: -(vw * 0.5 + cardWidthOffset), y: -(vh * 0.5 + cardHeightOffset) },    // Left top
+      { x: (vw * 0.5 + cardWidthOffset), y: -(vh * 0.5 + cardHeightOffset) },     // Right top
+      { x: (vw * 0.5 + cardWidthOffset), y: (vh * 0.5 + cardHeightOffset) },      // Right bottom
+      { x: -(vw * 0.5 + cardWidthOffset), y: (vh * 0.5 + cardHeightOffset) },     // Left bottom
+      { x: -(vw * 0.5 + cardWidthOffset * 1.5), y: 0 },                           // Far left center
     ];
   } else if (isTablet) {
-    // Tablet: Medium distance from viewport
+    // Tablet: Cards start off viewport edges with buffer
     startPositions = [
-      { x: -vw * 0.45, y: -vh * 0.4 },
-      { x: vw * 0.45, y: -vh * 0.4 },
-      { x: vw * 0.5, y: vh * 0.4 },
-      { x: -vw * 0.45, y: vh * 0.45 },
-      { x: -vw * 0.55, y: -vh * 0.1 },
+      { x: -(vw * 0.5 + cardWidthOffset), y: -(vh * 0.5 + cardHeightOffset) },
+      { x: (vw * 0.5 + cardWidthOffset), y: -(vh * 0.5 + cardHeightOffset) },
+      { x: (vw * 0.5 + cardWidthOffset * 1.2), y: (vh * 0.5 + cardHeightOffset) },
+      { x: -(vw * 0.5 + cardWidthOffset), y: (vh * 0.5 + cardHeightOffset * 1.2) },
+      { x: -(vw * 0.5 + cardWidthOffset * 1.5), y: -(vh * 0.15) },
     ];
   } else {
-    // Desktop: Dramatic entry matching Jeton's positioning
+    // Desktop: Use viewport-relative positioning to ensure off-screen start
+    // Cards should start at least half viewport + card size away
     startPositions = [
-      { x: -vw * 0.3, y: -vh * 0.4 },   // Left top
-      { x: vw * 0.35, y: -vh * 0.45 },  // Right top
-      { x: vw * 0.4, y: vh * 0.35 },    // Right bottom
-      { x: -vw * 0.3, y: vh * 0.4 },    // Left bottom
-      { x: -vw * 0.45, y: -vh * 0.1 },  // Far left center
+      { x: -(vw * 0.5 + cardWidthOffset * 1.5), y: -(vh * 0.5 + cardHeightOffset) },     // Left top
+      { x: (vw * 0.5 + cardWidthOffset * 1.5), y: -(vh * 0.5 + cardHeightOffset * 1.2) }, // Right top
+      { x: (vw * 0.5 + cardWidthOffset * 2), y: (vh * 0.5 + cardHeightOffset * 1.5) },    // Right bottom
+      { x: -(vw * 0.5 + cardWidthOffset * 1.2), y: (vh * 0.5 + cardHeightOffset * 1.5) }, // Left bottom
+      { x: -(vw * 0.5 + cardWidthOffset * 1.8), y: -(vh * 0.05) },                        // Far left center
     ];
   }
 
