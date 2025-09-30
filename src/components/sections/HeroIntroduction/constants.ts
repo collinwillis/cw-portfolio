@@ -9,8 +9,8 @@ export const ANIMATION_CONFIG = {
   EASING: 'cubic-bezier(0.25, 0.46, 0.45, 0.94)', // Match Jeton's easing
 } as const;
 
-// Z-index values for proper layering
-export const SNIPPET_Z_INDEXES = [3, 5, 2, 4, 1] as const;
+// Z-index values for proper layering - American Airlines on top
+export const SNIPPET_Z_INDEXES = [5, 4, 3, 2, 1] as const;
 
 // Tagline colors - Professional gradient
 export const TAGLINE_COLORS = ['#34c771', '#477ee9', '#fb2d54'] as const;
