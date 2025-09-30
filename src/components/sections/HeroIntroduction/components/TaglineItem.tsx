@@ -31,9 +31,9 @@ const TaglineItem: React.FC<TaglineItemProps> = ({
       <div
         className={styles.taglineContent}
         style={{
-          transform: `translate(0%, ${100 - taglineProgress * 100}%)`,
-          opacity: 0.8 + taglineProgress * 0.2,
-          // No transition for direct scroll response like Jeton
+          transform: `translate(0%, ${100 - Math.min(100, Math.max(0, (taglineProgress - index * 0.15) * 400))}%)`,
+          opacity: 0.8 + Math.min(0.2, Math.max(0, (taglineProgress - index * 0.15) * 0.8)),
+          willChange: 'transform, opacity',
         }}
       >
         <div className={styles.iconCard} style={{ backgroundColor: color }}>

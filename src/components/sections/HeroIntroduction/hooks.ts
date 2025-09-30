@@ -1,29 +1,47 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { useLenis } from 'lenis/react';
 import { ViewportSize, AnimationProgress } from './types';
 import { ANIMATION_CONFIG, DEFAULT_VIEWPORT } from './constants';
 import { applyEasing } from './utils';
 
 /**
- * Custom hook to manage viewport size with SSR safety
+ * Custom hook to manage viewport size with SSR safety and debouncing
  */
 export const useViewportSize = (): ViewportSize => {
   const [viewportSize, setViewportSize] = useState<ViewportSize>(DEFAULT_VIEWPORT);
+  const timeoutRef = useRef<NodeJS.Timeout>();
 
   useEffect(() => {
     const updateViewportSize = () => {
-      setViewportSize({
-        width: window.innerWidth,
-        height: window.innerHeight
-      });
+      // Clear existing timeout
+      if (timeoutRef.current) {
+        clearTimeout(timeoutRef.current);
+      }
+
+      // Debounce resize events for better performance
+      timeoutRef.current = setTimeout(() => {
+        setViewportSize({
+          width: window.innerWidth,
+          height: window.innerHeight
+        });
+      }, 100);
     };
 
-    // Set initial size
-    updateViewportSize();
+    // Set initial size immediately
+    setViewportSize({
+      width: window.innerWidth,
+      height: window.innerHeight
+    });
 
     // Listen for resize events
     window.addEventListener('resize', updateViewportSize);
-    return () => window.removeEventListener('resize', updateViewportSize);
+
+    return () => {
+      window.removeEventListener('resize', updateViewportSize);
+      if (timeoutRef.current) {
+        clearTimeout(timeoutRef.current);
+      }
+    };
   }, []);
 
   return viewportSize;
@@ -43,38 +61,65 @@ export const useMountedState = (): boolean => {
 };
 
 /**
- * Custom hook to manage scroll-based animation progress
+ * Custom hook to manage scroll-based animation progress with smooth performance
  */
 export const useScrollAnimation = (sectionRef: React.RefObject<HTMLElement | null>): AnimationProgress => {
   const [progress, setProgress] = useState(0);
   const [taglineProgress, setTaglineProgress] = useState(0);
+  const rafRef = useRef<number>();
 
   const calculateProgress = useCallback((lenis: any) => {
     if (!sectionRef.current) return;
 
-    const section = sectionRef.current;
-    const sectionTop = section.offsetTop;
-    const viewportHeight = window.innerHeight;
-    const scrollY = lenis?.scroll || 0;
+    // Cancel any pending animation frame
+    if (rafRef.current) {
+      cancelAnimationFrame(rafRef.current);
+    }
 
-    // Calculate scroll-based progress with Jeton-like behavior
-    const scrollStart = sectionTop - viewportHeight * 0.5; // Start animation much earlier for smooth entry
-    const scrollDistance = viewportHeight * ANIMATION_CONFIG.SCROLL_DISTANCE_MULTIPLIER;
-    const rawProgress = Math.max(0, Math.min(1, (scrollY - scrollStart) / scrollDistance));
+    // Use requestAnimationFrame for smooth 60fps animations
+    rafRef.current = requestAnimationFrame(() => {
+      const section = sectionRef.current;
+      if (!section) return;
 
-    // Apply smooth easing
-    const easedProgress = applyEasing(rawProgress);
-    setProgress(easedProgress);
+      const sectionTop = section.offsetTop;
+      const viewportHeight = window.innerHeight;
+      const scrollY = lenis?.scroll || 0;
 
-    // Taglines animation with better timing
-    const taglineStart = ANIMATION_CONFIG.TAGLINE_START_THRESHOLD;
-    const taglineRawProgress = Math.max(0, Math.min(1, (rawProgress - taglineStart) / (1 - taglineStart)));
-    // Apply easing to taglines too for smoother motion
-    const taglineProgressValue = applyEasing(taglineRawProgress);
-    setTaglineProgress(taglineProgressValue);
-  }, [sectionRef]);
+      // Calculate scroll-based progress matching Jeton's timing
+      const scrollStart = sectionTop;
+      const scrollDistance = viewportHeight * ANIMATION_CONFIG.SCROLL_DISTANCE_MULTIPLIER;
+      const rawProgress = Math.max(0, Math.min(1, (scrollY - scrollStart) / scrollDistance));
+
+      // Apply smooth easing
+      const easedProgress = applyEasing(rawProgress);
+
+      // Only update state if values have changed (prevent unnecessary re-renders)
+      if (Math.abs(easedProgress - progress) > 0.001) {
+        setProgress(easedProgress);
+      }
+
+      // Taglines animation starts at 70% and completes quickly
+      const taglineStart = ANIMATION_CONFIG.TAGLINE_START_THRESHOLD;
+      const taglineRawProgress = Math.max(0, Math.min(1, (rawProgress - taglineStart) / (1 - taglineStart)));
+      // Use linear for taglines to match Jeton's behavior
+      const taglineProgressValue = taglineRawProgress;
+
+      if (Math.abs(taglineProgressValue - taglineProgress) > 0.001) {
+        setTaglineProgress(taglineProgressValue);
+      }
+    });
+  }, [sectionRef, progress, taglineProgress]);
 
   useLenis(calculateProgress);
+
+  // Cleanup on unmount
+  useEffect(() => {
+    return () => {
+      if (rafRef.current) {
+        cancelAnimationFrame(rafRef.current);
+      }
+    };
+  }, []);
 
   return { progress, taglineProgress };
 };

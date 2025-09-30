@@ -55,6 +55,7 @@ export const cubicBezier = (x1: number, y1: number, x2: number, y2: number, t: n
 
 /**
  * Calculate snippet transform using viewport-relative positioning
+ * with responsive adjustments for different screen sizes
  */
 export const getSnippetTransform = (
   snippets: SnippetData[],
@@ -68,20 +69,48 @@ export const getSnippetTransform = (
   const { width: vw, height: vh } = viewportSize;
   const index = snippets.indexOf(snippet);
 
-  // Starting positions for each card - further outside viewport for dramatic entry
-  const startPositions = [
-    { x: -vw * 0.6, y: -vh * 0.6 },   // Left top - comes from outside viewport
-    { x: vw * 0.6, y: -vh * 0.6 },    // Right top - comes from outside viewport
-    { x: vw * 0.65, y: vh * 0.6 },    // Right bottom - comes from outside viewport
-    { x: -vw * 0.55, y: vh * 0.65 },  // Left bottom - comes from outside viewport
-    { x: -vw * 0.7, y: -vh * 0.2 },   // Far left - comes from outside viewport
-  ];
+  // Determine if mobile, tablet, or desktop
+  const isMobile = vw <= 767;
+  const isTablet = vw > 767 && vw <= 1024;
+
+  // Responsive starting positions
+  let startPositions: { x: number; y: number }[];
+
+  if (isMobile) {
+    // Mobile: Cards start from closer positions for smoother animation
+    startPositions = [
+      { x: -vw * 0.35, y: -vh * 0.25 },   // Left top
+      { x: vw * 0.35, y: -vh * 0.25 },    // Right top
+      { x: vw * 0.35, y: vh * 0.25 },     // Right bottom
+      { x: -vw * 0.35, y: vh * 0.25 },    // Left bottom
+      { x: -vw * 0.4, y: 0 },             // Far left center
+    ];
+  } else if (isTablet) {
+    // Tablet: Medium distance from viewport
+    startPositions = [
+      { x: -vw * 0.45, y: -vh * 0.4 },
+      { x: vw * 0.45, y: -vh * 0.4 },
+      { x: vw * 0.5, y: vh * 0.4 },
+      { x: -vw * 0.45, y: vh * 0.45 },
+      { x: -vw * 0.55, y: -vh * 0.1 },
+    ];
+  } else {
+    // Desktop: Dramatic entry matching Jeton's positioning
+    startPositions = [
+      { x: -vw * 0.3, y: -vh * 0.4 },   // Left top
+      { x: vw * 0.35, y: -vh * 0.45 },  // Right top
+      { x: vw * 0.4, y: vh * 0.35 },    // Right bottom
+      { x: -vw * 0.3, y: vh * 0.4 },    // Left bottom
+      { x: -vw * 0.45, y: -vh * 0.1 },  // Far left center
+    ];
+  }
 
   const startPos = startPositions[index] || { x: 0, y: 0 };
 
-  // All cards animate to center (0,0) to create the stacked effect
-  const x = startPos.x * (1 - progress);
-  const y = startPos.y * (1 - progress);
+  // Smooth eased animation to center
+  const easedProgress = progress; // Already eased in the hook
+  const x = startPos.x * (1 - easedProgress);
+  const y = startPos.y * (1 - easedProgress);
 
   return { x, y };
 };

@@ -1,24 +1,27 @@
-/* CSS Variables for responsive sizing */
+/* ===================================
+   Hero Introduction Section
+   Clean, Polished, Responsive Design
+   =================================== */
+
+/* CSS Variables */
 :root {
-  --48-24: clamp(24px, 16.863px + 100vw * 0.0183, 48px);
-  --80-40: clamp(40px, 28.105px + 100vw * 0.0305, 80px);
+  --hero-height: 200vh;
+  --sticky-height: 100vh;
+  --animation-duration: 0.6s;
+  --animation-easing: cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-@media only screen and (min-width: 2000px) {
-  :root {
-    --48-24: 2.4vw;
-    --80-40: 4vw;
-  }
-}
-
-/* Hero Introduction Section - Scroll Hijacking Animation */
+/* ===================================
+   Base Section Structure
+   =================================== */
 .heroIntroduction {
   position: relative;
-  background: #fff;
+  background: #ffffff;
+  /* Remove overflow hidden to allow sticky to work properly */
 }
 
 .header {
-  height: 200vh;
+  height: var(--hero-height);
   margin-bottom: -40vh;
   position: relative;
 }
@@ -26,280 +29,168 @@
 .stickySlot {
   position: sticky;
   top: 0;
-  height: 100vh;
+  height: var(--sticky-height);
   display: flex;
   align-items: center;
   justify-content: center;
+  overflow: hidden;
 }
 
+/* ===================================
+   Title Animation
+   =================================== */
 .title {
-  height: 100%;
+  position: absolute;
+  inset: 0;
   display: flex;
   align-items: center;
   justify-content: center;
   text-align: center;
-  position: relative;
   z-index: 1;
 }
 
 .title h2 {
-  font-size: clamp(48px, 57.726px + 100vw * 0.0366, 120px);
-  padding-bottom: 0.5em;
+  font-size: clamp(3rem, 5vw + 2rem, 7.5rem);
+  font-weight: 600;
   line-height: 0.9;
-  letter-spacing: 0;
-  font-weight: 500;
+  letter-spacing: -0.02em;
   color: #000;
   margin: 0;
-  position: relative;
-  text-align: center;
+  padding-bottom: 0.5em;
   white-space: pre-line;
+  will-change: transform;
 }
 
-@media only screen and (max-width: 743px) {
-  .title h2 {
-    font-size: clamp(36px, 10vw, 48px);
-    line-height: 1;
-  }
-}
-
-/* Snippets (Company Cards) - Updated for new structure */
+/* ===================================
+   Snippet Cards Container
+   =================================== */
 .snippets {
   position: absolute;
   inset: 0;
-  overflow: hidden;
   list-style: none;
   padding: 0;
   margin: 0;
+  pointer-events: none;
+  z-index: 2;
 }
 
 .snippets li {
   position: absolute;
+  will-change: transform, opacity;
 }
 
-.snippet {
+/* ===================================
+   Snippet Cards Design
+   =================================== */
+.snippetCard {
   width: 100%;
   height: 100%;
   background: #ffffff;
-  border: 2px solid #f1f5f9;
-  border-radius: 20px;
-  padding: 20px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  position: relative;
-  overflow: hidden;
-}
-
-.snippet:hover {
-  transform: translateY(-2px);
-  border-color: #e2e8f0;
-}
-
-.snippetContent {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-  width: 100%;
-}
-
-/* Beautiful Professional Company Cards */
-/* Company Cards - Polished Design */
-.snippetCard {
-  width: 380px;
-  height: 180px; /* Increased from 160px for more breathing room */
   border-radius: 20px;
   overflow: hidden;
-  position: relative;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  box-shadow: 
-    0 4px 20px rgba(0, 0, 0, 0.08),
-    0 1px 3px rgba(0, 0, 0, 0.1); /* Added subtle premium shadows */
+  box-shadow:
+    0 10px 40px rgba(0, 0, 0, 0.08),
+    0 2px 10px rgba(0, 0, 0, 0.04);
+  transition: box-shadow 0.3s var(--animation-easing);
+  will-change: transform;
+}
+
+.snippetCard:hover {
+  box-shadow:
+    0 20px 60px rgba(0, 0, 0, 0.12),
+    0 4px 15px rgba(0, 0, 0, 0.06);
 }
 
 .snippetContent {
   width: 100%;
   height: 100%;
-  padding: 36px; /* Increased from 32px for more generous spacing */
+  padding: 2rem;
   display: flex;
   align-items: center;
-  gap: 28px; /* Increased gap for better visual separation */
+  gap: 1.5rem;
   position: relative;
-  z-index: 2;
+  z-index: 1;
 }
 
-/* Logo Container with Rounded Corners */
+/* Company-specific backgrounds */
+.snippetContent[data-company="american-airlines"] {
+  background: linear-gradient(135deg, #c41e3a 0%, #a01729 100%);
+}
+
+.snippetContent[data-company="taxact"] {
+  background: linear-gradient(135deg, #1a365d 0%, #0f2540 100%);
+}
+
+.snippetContent[data-company="consumer-direct"] {
+  background: linear-gradient(135deg, #0891b2 0%, #0e7490 100%);
+}
+
+.snippetContent[data-company="fred"] {
+  background: linear-gradient(135deg, #059669 0%, #047857 100%);
+}
+
+.snippetContent[data-company="bilfinger"] {
+  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+}
+
+/* Logo Container */
 .logoContainer {
-  width: 84px !important;
-  height: 84px !important;
-  background: rgba(255, 255, 255, 0.95) !important; /* Slightly transparent white to make corners visible */
-  border: 2px solid rgba(255, 255, 255, 0.3) !important; /* Subtle border to define the rounded shape */
-  border-radius: 20px !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  padding: 14px !important; /* Reduced padding to account for border */
-  box-shadow: 
-    0 2px 8px rgba(0, 0, 0, 0.06),
-    0 1px 2px rgba(0, 0, 0, 0.04),
-    inset 0 1px 0 rgba(255, 255, 255, 0.1) !important; /* Inner highlight for depth */
-  flex-shrink: 0 !important;
-  overflow: hidden !important;
-  -webkit-border-radius: 20px !important;
-  -moz-border-radius: 20px !important;
-  backdrop-filter: blur(10px) !important; /* Add subtle blur effect */
+  width: 5rem;
+  height: 5rem;
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.875rem;
+  flex-shrink: 0;
+  backdrop-filter: blur(10px);
+  box-shadow:
+    0 4px 12px rgba(0, 0, 0, 0.05),
+    inset 0 1px 2px rgba(255, 255, 255, 0.5);
 }
 
 .logoContainer img {
-  max-width: 100% !important;
-  max-height: 100% !important;
-  object-fit: contain !important;
-  border-radius: 12px !important;
-  -webkit-border-radius: 12px !important;
-  -moz-border-radius: 12px !important;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 
-
-
-/* Company Information */
+/* Company Info */
 .companyInfo {
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 8px; /* Increased gap between title and description */
+  gap: 0.375rem;
   min-width: 0;
 }
 
 .companyName {
-  font-size: 23px; /* Slightly larger for better hierarchy */
-  font-weight: 600; /* Semi-bold for strong presence */
+  font-size: 1.25rem;
+  font-weight: 600;
   color: white;
   margin: 0;
-  line-height: 1.3; /* Better line height for readability */
-  letter-spacing: -0.02em; /* Subtle letter spacing for premium feel */
-}
-
-.companyDescription {
-  font-size: 15px;
-  font-weight: 400;
-  color: rgba(255, 255, 255, 0.85); /* Slightly higher opacity for better readability */
-  margin: 0;
-  line-height: 1.5; /* Improved line height for better text flow */
-  letter-spacing: 0.01em; /* Subtle positive letter spacing for descriptions */
-}
-
-/* Company-specific solid colors that complement each logo */
-.snippetContent[data-company="american-airlines"] {
-  background: #c41e3a; /* American Airlines red - matches their brand */
-}
-
-.snippetContent[data-company="taxact"] {
-  background: #1a365d; /* Dark navy blue that complements TaxAct's dark logo */
-}
-
-.snippetContent[data-company="consumer-direct"] {
-  background: #0891b2; /* Cyan that works well with their colorful logo */
-}
-
-.snippetContent[data-company="fred"] {
-  background: #059669; /* Federal Reserve green - professional and trustworthy */
-}
-
-.snippetContent[data-company="bilfinger"] {
-  background: #2563eb; /* Professional blue that works better with their yellow/blue logo */
-}
-
-/* Focus States for Accessibility */
-.snippetCard:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.5);
-  outline-offset: 2px;
-}
-
-/* Responsive Design */
-@media (max-width: 768px) {
-  .snippetCard {
-    width: 320px;
-    height: 140px;
-  }
-  
-  .snippetContent {
-    padding: 24px;
-    gap: 20px;
-  }
-  
-  .logoContainer {
-    width: 64px;
-    height: 64px;
-    padding: 12px;
-  }
-  
-  .companyName {
-    font-size: 18px;
-  }
-  
-  .companyDescription {
-    font-size: 14px;
-  }
-}
-
-.companyLogo {
-  width: 80px;
-  height: 80px;
-  flex-shrink: 0;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.95);
-  padding: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: all 0.3s ease;
-}
-
-.companyLogo img {
-  max-width: 100%;
-  max-height: 100%;
-  object-fit: contain;
-  display: block;
-}
-
-.snippet:hover .companyLogo {
-  transform: scale(1.05);
-  background: rgba(255, 255, 255, 1);
-}
-
-.companyInfo {
-  flex: 1;
-  min-width: 0;
-}
-
-.companyInfo h3 {
-  font-size: 18px;
-  font-weight: 700;
-  margin: 0 0 6px 0;
   line-height: 1.2;
   letter-spacing: -0.01em;
 }
 
-.companyInfo p {
-  font-size: 13px;
+.companyDescription {
+  font-size: 0.875rem;
+  font-weight: 400;
+  color: rgba(255, 255, 255, 0.9);
   margin: 0;
   line-height: 1.4;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  font-weight: 500;
-  opacity: 0.9;
+  letter-spacing: 0.01em;
 }
 
-/* Main section for taglines */
+/* ===================================
+   Taglines Section
+   =================================== */
 .main {
   position: relative;
   pointer-events: none;
 }
 
-/* Taglines - Sticky scroll animation */
 .taglines {
   display: flex;
   flex-direction: column;
@@ -307,11 +198,11 @@
   list-style: none;
   padding: 0;
   margin: 0;
-  font-size: clamp(48px, 26.55px + 100vw * 0.055, 120px);
-  font-weight: 500;
+  font-size: clamp(2.5rem, 4vw + 1.5rem, 6rem);
+  font-weight: 600;
   user-select: none;
   line-height: 1;
-  letter-spacing: 0;
+  letter-spacing: -0.02em;
 }
 
 .taglineItem {
@@ -321,7 +212,8 @@
   position: sticky;
   top: 0;
   transform: translateY(calc((var(--index) - var(--items) * 0.5) * 1.1em));
-  z-index: 10;
+  z-index: calc(10 - var(--index));
+  will-change: transform;
 }
 
 .taglineItem:first-child {
@@ -344,23 +236,33 @@
 
 .taglineContent {
   display: flex;
-  gap: var(--20);
+  gap: 1.25rem;
   align-items: center;
+  will-change: transform, opacity;
 }
 
+/* Icon Card */
 .iconCard {
+  width: 5rem;
+  height: 5rem;
   background-color: var(--color);
-  height: var(--80-40);
-  width: var(--80-40);
-  display: grid;
-  place-items: center;
-  border-radius: clamp(12px, 8px + 100vw * 0.01, 24px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 1.25rem;
+  flex-shrink: 0;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+  transition: transform 0.3s var(--animation-easing);
+}
+
+.iconCard:hover {
+  transform: scale(1.05);
 }
 
 .icon {
+  width: 3rem;
+  height: 3rem;
   color: #fff;
-  width: var(--48-24);
-  height: var(--48-24);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -369,113 +271,247 @@
 .icon svg {
   width: 100%;
   height: 100%;
+  display: block;
 }
 
 .taglineTitle {
   color: var(--color);
   margin: 0;
-  font-weight: 500;
+  font-weight: inherit;
+  transition: transform 0.3s var(--animation-easing);
 }
 
-/* Responsive Design */
-@media only screen and (max-width: 1290px) {
-  .snippets li:nth-child(1) {
-    top: 5%;
+/* ===================================
+   Tablet Responsive (768px - 1024px)
+   =================================== */
+@media (min-width: 768px) and (max-width: 1024px) {
+  .title h2 {
+    font-size: clamp(2.5rem, 6vw, 5rem);
   }
-  
-  .snippets li:nth-child(3) {
-    bottom: 20%;
-    right: 5%;
-  }
-  
-  .snippets li:nth-child(4) {
-    bottom: 4%;
-  }
-}
 
-@media only screen and (max-width: 1023px) {
-  .snippets li:nth-child(1) {
-    left: 75%;
-    top: 14%;
+  .snippetContent {
+    padding: 1.5rem;
+    gap: 1.25rem;
   }
-  
-  .snippets li:nth-child(2) {
-    right: 38%;
-    top: 10%;
-  }
-  
-  .snippets li:nth-child(3) {
-    bottom: 10%;
-    right: 20%;
-  }
-  
-  .snippets li:nth-child(4) {
-    bottom: 12%;
-    left: 20%;
-  }
-  
-  .snippets li:nth-child(5) {
-    left: 5%;
-    top: 14%;
-  }
-  
-  .taglines {
-    flex-direction: column;
-    gap: 1rem;
-    bottom: 5%;
-  }
-  
-  .iconCard {
-    min-width: 160px;
-    padding: 1rem;
-  }
-}
 
-@media only screen and (max-width: 743px) {
-  .snippets li:nth-child(1) {
-    left: 82%;
-    top: 4.75%;
-  }
-  
-  .snippets li:nth-child(2) {
-    right: 38%;
-    top: 4.75%;
-  }
-  
-  .snippets li:nth-child(3) {
-    bottom: 4.75%;
-    right: 3.5%;
-  }
-  
-  .snippets li:nth-child(4) {
-    bottom: 4.75%;
-    left: 3.5%;
-  }
-  
-  .snippets li:nth-child(5) {
-    left: unset;
-    right: 78%;
-    top: 4.75%;
-  }
-  
-  .iconCard {
-    min-width: 140px;
+  .logoContainer {
+    width: 4rem;
+    height: 4rem;
     padding: 0.75rem;
   }
-  
-  .icon {
-    width: 40px;
-    height: 40px;
+
+  .companyName {
+    font-size: 1.125rem;
   }
-  
-  .iconCard h3 {
-    font-size: 0.9rem;
+
+  .companyDescription {
+    font-size: 0.8125rem;
+  }
+
+  .taglines {
+    font-size: clamp(2rem, 5vw, 4rem);
+  }
+
+  .taglineItem {
+    margin-top: calc(-80vh + 1.5em);
+    transform: translateY(calc((var(--index) - var(--items) * 0.5) * 1.5em));
+  }
+
+  .taglineItem:first-child {
+    margin-top: 0;
+  }
+
+  .iconCard {
+    width: 4rem;
+    height: 4rem;
+  }
+
+  .icon {
+    width: 2.5rem;
+    height: 2.5rem;
   }
 }
 
-@media only screen and (max-width: 370px) {
-  .snippets li:nth-child(3) {
-    bottom: 4.75%;
-    right: 2%;
+/* ===================================
+   Mobile Responsive (max-width: 767px)
+   =================================== */
+@media (max-width: 767px) {
+  .header {
+    height: 180vh;
+    margin-bottom: -30vh;
   }
+
+  .title h2 {
+    font-size: clamp(2rem, 8vw, 2.75rem);
+    line-height: 0.95;
+    padding-bottom: 0.3em;
+  }
+
+  .snippetCard {
+    border-radius: 12px;
+    box-shadow:
+      0 4px 16px rgba(0, 0, 0, 0.06),
+      0 1px 4px rgba(0, 0, 0, 0.04);
+  }
+
+  .snippetContent {
+    padding: 0.875rem;
+    gap: 0.75rem;
+  }
+
+  .logoContainer {
+    width: 2.5rem;
+    height: 2.5rem;
+    padding: 0.5rem;
+    border-radius: 10px;
+  }
+
+  .companyName {
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  .companyDescription {
+    font-size: 0.6875rem;
+    line-height: 1.3;
+  }
+
+  .taglines {
+    font-size: 2.25rem;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+  }
+
+  .taglineItem {
+    height: 100vh;
+    margin-top: calc(-85vh + 2.5em);
+    padding-top: 50vh;
+    transform: translateY(calc((var(--index) - var(--items) * 0.5) * 2.5em));
+  }
+
+  .taglineItem:first-child {
+    margin-top: 0;
+  }
+
+  .taglineContent {
+    gap: 1rem;
+  }
+
+  .iconCard {
+    width: 3.5rem;
+    height: 3.5rem;
+    border-radius: 1rem;
+  }
+
+  .icon {
+    width: 1.75rem;
+    height: 1.75rem;
+  }
+}
+
+/* ===================================
+   Small Mobile (max-width: 375px)
+   =================================== */
+@media (max-width: 375px) {
+  .title h2 {
+    font-size: 1.875rem;
+  }
+
+  .snippetContent {
+    padding: 0.75rem;
+    gap: 0.625rem;
+  }
+
+  .logoContainer {
+    width: 2.25rem;
+    height: 2.25rem;
+    padding: 0.375rem;
+  }
+
+  .companyName {
+    font-size: 0.8125rem;
+  }
+
+  .companyDescription {
+    font-size: 0.625rem;
+  }
+
+  .taglines {
+    font-size: 2rem;
+  }
+
+  .iconCard {
+    width: 3rem;
+    height: 3rem;
+  }
+
+  .icon {
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+}
+
+/* ===================================
+   Large Screens (min-width: 1920px)
+   =================================== */
+@media (min-width: 1920px) {
+  .title h2 {
+    font-size: 8rem;
+  }
+
+  .snippetContent {
+    padding: 3rem;
+    gap: 2rem;
+  }
+
+  .logoContainer {
+    width: 6rem;
+    height: 6rem;
+    padding: 1.25rem;
+  }
+
+  .companyName {
+    font-size: 1.5rem;
+  }
+
+  .companyDescription {
+    font-size: 1rem;
+  }
+
+  .taglines {
+    font-size: 7rem;
+  }
+
+  .iconCard {
+    width: 6rem;
+    height: 6rem;
+  }
+
+  .icon {
+    width: 3.5rem;
+    height: 3.5rem;
+  }
+}
+
+/* ===================================
+   Animation Performance Optimizations
+   =================================== */
+@media (prefers-reduced-motion: reduce) {
+  .heroIntroduction,
+  .heroIntroduction *,
+  .heroIntroduction *::before,
+  .heroIntroduction *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Force GPU acceleration for smooth animations */
+.snippets li,
+.taglineContent,
+.title h2 {
+  transform: translateZ(0);
+  backface-visibility: hidden;
+  perspective: 1000px;
 }
