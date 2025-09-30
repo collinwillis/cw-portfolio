@@ -1,0 +1,474 @@
+/* CSS Variables for responsive sizing */
+:root {
+  --48-24: clamp(24px, 16.863px + 100vw * 0.0183, 48px);
+  --80-40: clamp(40px, 28.105px + 100vw * 0.0305, 80px);
+}
+
+@media only screen and (min-width: 2000px) {
+  :root {
+    --48-24: 2.4vw;
+    --80-40: 4vw;
+  }
+}
+
+/* Hero Introduction Section - Scroll Hijacking Animation */
+.heroIntroduction {
+  position: relative;
+  background: #fff;
+}
+
+.header {
+  height: 200vh;
+  margin-bottom: -40vh;
+  position: relative;
+}
+
+.stickySlot {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.title {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  position: relative;
+  z-index: 1;
+}
+
+.title h2 {
+  font-size: clamp(72px, 57.726px + 100vw * 0.0366, 120px);
+  padding-bottom: 0.5em;
+  line-height: 0.9;
+  letter-spacing: 0;
+  font-weight: 500;
+  color: #000;
+  margin: 0;
+  position: relative;
+  text-align: center;
+  white-space: pre-line;
+}
+
+/* Snippets (Company Cards) - Updated for new structure */
+.snippets {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.snippets li {
+  position: absolute;
+}
+
+.snippet {
+  width: 100%;
+  height: 100%;
+  background: #ffffff;
+  border: 2px solid #f1f5f9;
+  border-radius: 20px;
+  padding: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  overflow: hidden;
+}
+
+.snippet:hover {
+  transform: translateY(-2px);
+  border-color: #e2e8f0;
+}
+
+.snippetContent {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  width: 100%;
+}
+
+/* Beautiful Professional Company Cards */
+/* Company Cards - Polished Design */
+.snippetCard {
+  width: 380px;
+  height: 180px; /* Increased from 160px for more breathing room */
+  border-radius: 20px;
+  overflow: hidden;
+  position: relative;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 
+    0 4px 20px rgba(0, 0, 0, 0.08),
+    0 1px 3px rgba(0, 0, 0, 0.1); /* Added subtle premium shadows */
+}
+
+.snippetContent {
+  width: 100%;
+  height: 100%;
+  padding: 36px; /* Increased from 32px for more generous spacing */
+  display: flex;
+  align-items: center;
+  gap: 28px; /* Increased gap for better visual separation */
+  position: relative;
+  z-index: 2;
+}
+
+/* Logo Container with Rounded Corners */
+.logoContainer {
+  width: 84px !important;
+  height: 84px !important;
+  background: rgba(255, 255, 255, 0.95) !important; /* Slightly transparent white to make corners visible */
+  border: 2px solid rgba(255, 255, 255, 0.3) !important; /* Subtle border to define the rounded shape */
+  border-radius: 20px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 14px !important; /* Reduced padding to account for border */
+  box-shadow: 
+    0 2px 8px rgba(0, 0, 0, 0.06),
+    0 1px 2px rgba(0, 0, 0, 0.04),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1) !important; /* Inner highlight for depth */
+  flex-shrink: 0 !important;
+  overflow: hidden !important;
+  -webkit-border-radius: 20px !important;
+  -moz-border-radius: 20px !important;
+  backdrop-filter: blur(10px) !important; /* Add subtle blur effect */
+}
+
+.logoContainer img {
+  max-width: 100% !important;
+  max-height: 100% !important;
+  object-fit: contain !important;
+  border-radius: 12px !important;
+  -webkit-border-radius: 12px !important;
+  -moz-border-radius: 12px !important;
+}
+
+
+
+/* Company Information */
+.companyInfo {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px; /* Increased gap between title and description */
+  min-width: 0;
+}
+
+.companyName {
+  font-size: 23px; /* Slightly larger for better hierarchy */
+  font-weight: 600; /* Semi-bold for strong presence */
+  color: white;
+  margin: 0;
+  line-height: 1.3; /* Better line height for readability */
+  letter-spacing: -0.02em; /* Subtle letter spacing for premium feel */
+}
+
+.companyDescription {
+  font-size: 15px;
+  font-weight: 400;
+  color: rgba(255, 255, 255, 0.85); /* Slightly higher opacity for better readability */
+  margin: 0;
+  line-height: 1.5; /* Improved line height for better text flow */
+  letter-spacing: 0.01em; /* Subtle positive letter spacing for descriptions */
+}
+
+/* Company-specific solid colors that complement each logo */
+.snippetContent[data-company="american-airlines"] {
+  background: #c41e3a; /* American Airlines red - matches their brand */
+}
+
+.snippetContent[data-company="taxact"] {
+  background: #1a365d; /* Dark navy blue that complements TaxAct's dark logo */
+}
+
+.snippetContent[data-company="consumer-direct"] {
+  background: #0891b2; /* Cyan that works well with their colorful logo */
+}
+
+.snippetContent[data-company="fred"] {
+  background: #059669; /* Federal Reserve green - professional and trustworthy */
+}
+
+.snippetContent[data-company="bilfinger"] {
+  background: #2563eb; /* Professional blue that works better with their yellow/blue logo */
+}
+
+/* Focus States for Accessibility */
+.snippetCard:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: 2px;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .snippetCard {
+    width: 320px;
+    height: 140px;
+  }
+  
+  .snippetContent {
+    padding: 24px;
+    gap: 20px;
+  }
+  
+  .logoContainer {
+    width: 64px;
+    height: 64px;
+    padding: 12px;
+  }
+  
+  .companyName {
+    font-size: 18px;
+  }
+  
+  .companyDescription {
+    font-size: 14px;
+  }
+}
+
+.companyLogo {
+  width: 80px;
+  height: 80px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.95);
+  padding: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+}
+
+.companyLogo img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.snippet:hover .companyLogo {
+  transform: scale(1.05);
+  background: rgba(255, 255, 255, 1);
+}
+
+.companyInfo {
+  flex: 1;
+  min-width: 0;
+}
+
+.companyInfo h3 {
+  font-size: 18px;
+  font-weight: 700;
+  margin: 0 0 6px 0;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+.companyInfo p {
+  font-size: 13px;
+  margin: 0;
+  line-height: 1.4;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  font-weight: 500;
+  opacity: 0.9;
+}
+
+/* Main section for taglines */
+.main {
+  position: relative;
+  pointer-events: none;
+}
+
+/* Taglines - Sticky scroll animation */
+.taglines {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  font-size: clamp(48px, 26.55px + 100vw * 0.055, 120px);
+  font-weight: 500;
+  user-select: none;
+  line-height: 1;
+  letter-spacing: 0;
+}
+
+.taglineItem {
+  height: 100vh;
+  margin-top: calc(-80vh + 1.1em);
+  padding-top: 50vh;
+  position: sticky;
+  top: 0;
+  transform: translateY(calc((var(--index) - var(--items) * 0.5) * 1.1em));
+  z-index: 10;
+}
+
+.taglineItem:first-child {
+  margin-top: 0;
+}
+
+.taglineItem:last-child {
+  height: 20vh;
+  margin-top: 0;
+  padding-top: 0;
+  transform: none;
+}
+
+.spacer {
+  height: 20vh;
+  margin-top: 0;
+  padding-top: 0;
+  transform: none;
+}
+
+.taglineContent {
+  display: flex;
+  gap: var(--20);
+  align-items: center;
+}
+
+.iconCard {
+  background-color: var(--color);
+  height: var(--80-40);
+  width: var(--80-40);
+  display: grid;
+  place-items: center;
+  border-radius: clamp(12px, 8px + 100vw * 0.01, 24px);
+}
+
+.icon {
+  color: #fff;
+  width: var(--48-24);
+  height: var(--48-24);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.icon svg {
+  width: 100%;
+  height: 100%;
+}
+
+.taglineTitle {
+  color: var(--color);
+  margin: 0;
+  font-weight: 500;
+}
+
+/* Responsive Design */
+@media only screen and (max-width: 1290px) {
+  .snippets li:nth-child(1) {
+    top: 5%;
+  }
+  
+  .snippets li:nth-child(3) {
+    bottom: 20%;
+    right: 5%;
+  }
+  
+  .snippets li:nth-child(4) {
+    bottom: 4%;
+  }
+}
+
+@media only screen and (max-width: 1023px) {
+  .snippets li:nth-child(1) {
+    left: 75%;
+    top: 14%;
+  }
+  
+  .snippets li:nth-child(2) {
+    right: 38%;
+    top: 10%;
+  }
+  
+  .snippets li:nth-child(3) {
+    bottom: 10%;
+    right: 20%;
+  }
+  
+  .snippets li:nth-child(4) {
+    bottom: 12%;
+    left: 20%;
+  }
+  
+  .snippets li:nth-child(5) {
+    left: 5%;
+    top: 14%;
+  }
+  
+  .taglines {
+    flex-direction: column;
+    gap: 1rem;
+    bottom: 5%;
+  }
+  
+  .iconCard {
+    min-width: 160px;
+    padding: 1rem;
+  }
+}
+
+@media only screen and (max-width: 743px) {
+  .snippets li:nth-child(1) {
+    left: 82%;
+    top: 4.75%;
+  }
+  
+  .snippets li:nth-child(2) {
+    right: 38%;
+    top: 4.75%;
+  }
+  
+  .snippets li:nth-child(3) {
+    bottom: 4.75%;
+    right: 3.5%;
+  }
+  
+  .snippets li:nth-child(4) {
+    bottom: 4.75%;
+    left: 3.5%;
+  }
+  
+  .snippets li:nth-child(5) {
+    left: unset;
+    right: 78%;
+    top: 4.75%;
+  }
+  
+  .iconCard {
+    min-width: 140px;
+    padding: 0.75rem;
+  }
+  
+  .icon {
+    width: 40px;
+    height: 40px;
+  }
+  
+  .iconCard h3 {
+    font-size: 0.9rem;
+  }
+}
+
+@media only screen and (max-width: 370px) {
+  .snippets li:nth-child(3) {
+    bottom: 4.75%;
+    right: 2%;
+  }
+}
