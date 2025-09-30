@@ -1,5 +1,27 @@
 @import "tailwindcss";
 
+/* Lenis smooth scrolling styles */
+.lenis.lenis-smooth {
+  scroll-behavior: auto;
+}
+
+.lenis {
+  height: auto;
+}
+
+.lenis.lenis-stopped {
+  overflow: hidden;
+  padding-right: var(--sbw, 0);
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-scrolling iframe {
+  pointer-events: none;
+}
+
 :root {
   --background: #ffffff;
   --foreground: #171717;
