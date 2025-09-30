@@ -80,122 +80,485 @@
 }
 
 /* ===================================
-   Snippet Cards Design - Bold & Colorful
+   Snippet Cards Design - Premium & Sophisticated
    =================================== */
 .snippetCard {
   width: 100%;
   height: 100%;
-  border-radius: 32px;
+  border-radius: 20px;
   overflow: hidden;
   position: relative;
-  transition: all 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
   will-change: transform, box-shadow;
+  /* Premium multi-layer shadows like Jeton */
   box-shadow:
-    0 24px 70px -12px rgba(0, 0, 0, 0.18),
-    0 12px 35px -6px rgba(0, 0, 0, 0.12),
-    inset 0 1px 3px rgba(255, 255, 255, 0.25),
-    0 0 0 1px rgba(255, 255, 255, 0.05);
-  backdrop-filter: blur(1px);
+    0 2px 8px -2px rgba(0, 0, 0, 0.1),
+    0 6px 20px -5px rgba(0, 0, 0, 0.2),
+    0 12px 40px -10px rgba(0, 0, 0, 0.1);
+  backdrop-filter: blur(10px);
 }
 
 .snippetCard:hover {
-  transform: translateY(-6px) scale(1.025);
+  transform: translateY(-6px) scale(1.02);
+  /* Enhanced shadows on hover */
   box-shadow:
-    0 35px 90px -12px rgba(0, 0, 0, 0.22),
-    0 18px 45px -6px rgba(0, 0, 0, 0.15),
-    inset 0 1px 3px rgba(255, 255, 255, 0.3),
-    0 0 0 1px rgba(255, 255, 255, 0.08);
+    0 2px 8px -2px rgba(0, 0, 0, 0.12),
+    0 8px 24px -5px rgba(0, 0, 0, 0.25),
+    0 16px 48px -10px rgba(0, 0, 0, 0.15);
 }
 
 .snippetContent {
   width: 100%;
   height: 100%;
-  padding: 2.5rem 2rem;
+  padding: 1.25rem;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 1.75rem;
   position: relative;
   z-index: 1;
+  background: linear-gradient(135deg, #ffffff 0%, #fafafa 100%);
+  border: 1px solid rgba(0, 0, 0, 0.04);
+  box-sizing: border-box;
 }
 
-/* Company-specific muted gradient backgrounds - more pastel, less vibrant */
-.snippetContent[data-company="american-airlines"] {
-  background: linear-gradient(135deg, #f87171 0%, #ef4444 100%);
+/* Card Header - Premium Design */
+.cardHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.875rem;
+  flex-shrink: 0;
 }
 
-.snippetContent[data-company="taxact"] {
-  background: linear-gradient(135deg, #818cf8 0%, #6366f1 100%);
+.brandBadge {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
 }
 
-.snippetContent[data-company="consumer-direct"] {
-  background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+.brandBadge img {
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+  flex-shrink: 0;
 }
 
-.snippetContent[data-company="fred"] {
-  background: linear-gradient(135deg, #34d399 0%, #10b981 100%);
+.brandName {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: #374151;
+  letter-spacing: -0.01em;
 }
 
-.snippetContent[data-company="bilfinger"] {
-  background: linear-gradient(135deg, #60a5fa 0%, #3b82f6 100%);
+.menuDot {
+  width: 3px;
+  height: 3px;
+  background: #9ca3af;
+  border-radius: 50%;
+  display: inline-block;
+  margin: 0 1px;
 }
 
-/* Trusted By Card Content */
-.trustedByLogo {
-  width: 5rem;
-  height: 5rem;
-  background: rgba(255, 255, 255, 0.95);
-  border-radius: 20px;
+.liveIndicator {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.625rem;
+  font-weight: 600;
+  color: #dc2626;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.liveDot {
+  width: 6px;
+  height: 6px;
+  background: #dc2626;
+  border-radius: 50%;
+  animation: pulseLive 2s infinite;
+}
+
+@keyframes pulseLive {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+.yearBadge {
+  font-size: 0.625rem;
+  font-weight: 700;
+  color: #6366f1;
+  background: linear-gradient(135deg, #ede9fe 0%, #ddd6fe 100%);
+  padding: 0.25rem 0.5rem;
+  border-radius: 12px;
+}
+
+.approvedBadge {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.625rem;
+  font-weight: 600;
+  color: #16a34a;
+  background: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%);
+  padding: 0.25rem 0.5rem;
+  border-radius: 12px;
+}
+
+.projectBadge {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.625rem;
+  font-weight: 600;
+  color: #3b82f6;
+  text-transform: uppercase;
+}
+
+.projectDot {
+  width: 6px;
+  height: 6px;
+  background: #3b82f6;
+  border-radius: 50%;
+  animation: pulse 2s infinite;
+}
+
+/* Card Body */
+.cardBody {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  min-height: 0;
+}
+
+/* Card Footer */
+.cardFooter {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  margin-top: auto;
+  padding-top: 0.5rem;
+  border-top: 1px solid rgba(0, 0, 0, 0.04);
+  flex-shrink: 0;
+}
+
+.companyName {
+  font-size: 0.5rem;
+  font-weight: 500;
+  color: #c0c0c0;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  line-height: 1;
+}
+
+/* ===================================
+   American Airlines Flight Card
+   =================================== */
+.statusBadge {
+  font-size: 0.625rem;
+  font-weight: 600;
+  padding: 0.25rem 0.5rem;
+  border-radius: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.025em;
+}
+
+.statusBadge[data-status="on-time"] {
+  color: #16a34a;
+  background: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%);
+}
+
+.flightNumber {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #111827;
+  letter-spacing: -0.02em;
+  margin-bottom: 0.75rem;
+  line-height: 1;
+}
+
+.routeDisplay {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.cityCode {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #6b7280;
+  letter-spacing: -0.01em;
+  flex-shrink: 0;
+  line-height: 1;
+}
+
+.flightPath {
+  flex: 1;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 0.75rem;
-  backdrop-filter: blur(20px);
-  box-shadow:
-    0 10px 30px rgba(0, 0, 0, 0.1),
-    inset 0 2px 4px rgba(255, 255, 255, 0.8);
-  transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  gap: 0.5rem;
+  min-width: 0;
 }
 
-.snippetCard:hover .trustedByLogo {
-  transform: rotate(-5deg) scale(1.1);
-  box-shadow:
-    0 15px 40px rgba(0, 0, 0, 0.15),
-    inset 0 2px 4px rgba(255, 255, 255, 0.9);
+.flightLine {
+  flex: 1;
+  height: 1px;
+  background: #d1d5db;
+  position: relative;
 }
 
-.trustedByLogo img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-
-.trustedByName {
-  font-size: 1.75rem;
-  font-weight: 800;
-  color: white;
-  text-align: center;
-  letter-spacing: -0.02em;
-  margin: 0;
-  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
-}
-
-/* Pattern overlay for visual interest */
-.snippetContent::before {
+.flightLine::before {
   content: '';
   position: absolute;
-  inset: 0;
-  background-image:
-    repeating-linear-gradient(
-      45deg,
-      transparent,
-      transparent 35px,
-      rgba(255, 255, 255, 0.02) 35px,
-      rgba(255, 255, 255, 0.02) 70px
-    );
-  pointer-events: none;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent 0%, #d1d5db 50%, transparent 100%);
 }
+
+.planeIcon {
+  flex-shrink: 0;
+  transform: rotate(90deg);
+}
+
+.flightTime {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.5rem 0.625rem;
+  background: rgba(59, 130, 246, 0.05);
+  border-radius: 8px;
+}
+
+.timeLabel {
+  font-size: 0.5625rem;
+  color: #6b7280;
+  font-weight: 500;
+}
+
+.timeValue {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #111827;
+}
+
+/* ===================================
+   Federal Reserve Chart Card
+   =================================== */
+.dataTitle {
+  font-size: 0.625rem;
+  font-weight: 600;
+  color: #6b7280;
+  margin-bottom: 0.625rem;
+  letter-spacing: 0.01em;
+}
+
+.dataValue {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.mainValue {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #111827;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+.valueChange {
+  font-size: 0.5625rem;
+  font-weight: 600;
+  padding: 0.25rem 0.4375rem;
+  border-radius: 6px;
+}
+
+.valueChange[data-trend="up"] {
+  color: #065f46;
+  background: #d1fae5;
+}
+
+.miniChart {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  min-height: 0;
+}
+
+.miniChart svg {
+  width: 100%;
+  height: 70px;
+  display: block;
+}
+
+/* TaxAct Return Card */
+.taxInfo {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+  padding: 0.75rem;
+  background: linear-gradient(135deg, #f3f4ff 0%, #e9ebff 100%);
+  border-radius: 12px;
+}
+
+.refundAmount {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+}
+
+.refundLabel {
+  font-size: 0.6875rem;
+  color: #6b7280;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.025em;
+}
+
+.refundValue {
+  font-size: 1.875rem;
+  font-weight: 700;
+  color: #4338ca;
+  letter-spacing: -0.025em;
+}
+
+.progressBar {
+  width: 100%;
+  height: 6px;
+  background: rgba(99, 102, 241, 0.1);
+  border-radius: 6px;
+  overflow: hidden;
+  box-shadow: inset 0 1px 2px rgba(99, 102, 241, 0.1);
+}
+
+.progressFill {
+  height: 100%;
+  background: linear-gradient(90deg, #6366f1 0%, #818cf8 100%);
+  border-radius: 6px;
+  transition: width 0.3s ease;
+  box-shadow: 0 1px 3px rgba(99, 102, 241, 0.3);
+}
+
+.progressText {
+  font-size: 0.6875rem;
+  color: #6b7280;
+  font-weight: 500;
+}
+
+/* Consumer Direct Loan Card */
+.loanInfo {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.loanDetails {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.875rem;
+  padding: 0.75rem;
+  background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+  border-radius: 12px;
+}
+
+.loanItem {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+}
+
+.loanLabel {
+  font-size: 0.625rem;
+  color: #92400e;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.025em;
+}
+
+.loanValue {
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: #78350f;
+  letter-spacing: -0.025em;
+}
+
+.actionButton {
+  padding: 0.625rem 1rem;
+  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+  color: white;
+  border: none;
+  border-radius: 10px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: 0 2px 8px rgba(245, 158, 11, 0.25);
+  letter-spacing: -0.01em;
+}
+
+.actionButton:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(245, 158, 11, 0.35);
+}
+
+/* Bilfinger Project Card */
+.projectInfo {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 0.75rem;
+  background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+  border-radius: 12px;
+}
+
+.taskList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.taskItem {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0.375rem 0;
+}
+
+.taskCheckbox {
+  width: 18px;
+  height: 18px;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.625rem;
+  color: white;
+  font-weight: 700;
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+}
+
+.taskCheckbox[data-checked="true"] {
+  background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+  border-color: #3b82f6;
+  box-shadow: 0 1px 3px rgba(59, 130, 246, 0.3);
+}
+
+.taskText {
+  font-size: 0.8125rem;
+  color: #475569;
+  flex: 1;
+  font-weight: 500;
+}
+
 
 /* ===================================
    Taglines Section
@@ -500,6 +863,208 @@
     width: 3.5rem;
     height: 3.5rem;
   }
+}
+
+/* ===================================
+   TaxAct Refund Card
+   =================================== */
+.refundLabel {
+  font-size: 0.625rem;
+  color: #6b7280;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 1rem;
+}
+
+.refundAmountBox {
+  display: flex;
+  align-items: baseline;
+  gap: 0.25rem;
+  margin-bottom: 1.25rem;
+}
+
+.currency {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #6b7280;
+  align-self: flex-start;
+  margin-top: 0.25rem;
+}
+
+.amount {
+  font-size: 2.5rem;
+  font-weight: 700;
+  color: #4338ca;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+.statusRow {
+  display: flex;
+  align-items: center;
+  margin-bottom: 1rem;
+  padding: 0.75rem 0.875rem;
+  background: #f9fafb;
+  border-radius: 10px;
+}
+
+.statusCol {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+}
+
+.statusLabel {
+  font-size: 0.625rem;
+  color: #6b7280;
+  font-weight: 500;
+}
+
+.statusValue {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #4338ca;
+}
+
+/* ===================================
+   Consumer Direct Loan Card
+   =================================== */
+.approvalBadge {
+  font-size: 0.5625rem;
+  font-weight: 600;
+  color: #059669;
+  background: #d1fae5;
+  padding: 0.25rem 0.5rem;
+  border-radius: 10px;
+}
+
+.productType {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: #6b7280;
+  letter-spacing: 0.01em;
+  margin-bottom: 0.875rem;
+}
+
+.loanAmount {
+  margin-bottom: 1.5rem;
+}
+
+.loanValue {
+  font-size: 2rem;
+  font-weight: 700;
+  color: #111827;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+.loanSummary {
+  display: flex;
+  align-items: center;
+  gap: 0;
+}
+
+.loanDetail {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.loanDetailValue {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #111827;
+  line-height: 1;
+}
+
+.loanDetailLabel {
+  font-size: 0.5625rem;
+  color: #9ca3af;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.025em;
+}
+
+.loanDivider {
+  width: 1px;
+  height: 32px;
+  background: #e5e7eb;
+}
+
+/* ===================================
+   Bilfinger Project Card
+   =================================== */
+.activeBadge {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.5625rem;
+  font-weight: 600;
+  color: #3b82f6;
+  background: #eff6ff;
+  padding: 0.25rem 0.5rem;
+  border-radius: 10px;
+  text-transform: uppercase;
+}
+
+.activeDot {
+  width: 6px;
+  height: 6px;
+  background: #3b82f6;
+  border-radius: 50%;
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+.projectName {
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: #111827;
+  margin-bottom: 0.375rem;
+  line-height: 1.2;
+}
+
+.projectId {
+  font-size: 0.625rem;
+  color: #9ca3af;
+  margin-bottom: 1.25rem;
+  font-family: 'SF Mono', 'Consolas', 'Monaco', monospace;
+  letter-spacing: 0.01em;
+}
+
+.metrics {
+  display: flex;
+  gap: 3rem;
+  padding: 0;
+}
+
+.metric {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.metricValue {
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: #3b82f6;
+  line-height: 1;
+}
+
+.metricLabel {
+  font-size: 0.625rem;
+  color: #6b7280;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.025em;
 }
 
 /* ===================================
