@@ -1,13 +1,15 @@
+import LandingHero from "../src/components/sections/LandingHero";
 import HeroIntroduction from "../src/components/sections/HeroIntroduction";
 
 export default function Home() {
   return (
     <div className="min-h-screen">
+      <LandingHero />
       <HeroIntroduction />
       
       {/* Add some content below to enable scrolling */}
       <div className="h-screen bg-gray-100 flex items-center justify-center">
-        <h2 className="text-4xl font-bold text-gray-800">Scroll up to see the animation</h2>
+        <h2 className="text-4xl font-bold text-gray-800">Next section content</h2>
       </div>
       
       <div className="h-screen bg-gray-200 flex items-center justify-center">

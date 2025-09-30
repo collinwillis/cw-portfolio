@@ -67,7 +67,6 @@
 
 .snippets li {
   position: absolute;
-  /* Remove static positioning - let JavaScript handle transforms */
 }
 
 .snippet {
@@ -78,53 +77,13 @@
   overflow: hidden;
   border: 2px solid;
   opacity: 1;
+  transition: opacity 0.3s cubic-bezier(0.2, 0, 0, 1);
 }
 
 .snippet img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-}
-
-/* Individual snippet positioning - exact match from original */
-.snippets li:nth-child(1) {
-  border-color: peru;
-  left: 19%;
-  top: 6.25%;
-  width: clamp(140px, 122.138px + 100vw * 0.0458, 200px);
-  z-index: 5;
-}
-
-.snippets li:nth-child(2) {
-  border-color: #4169e1;
-  right: 16.75%;
-  top: 3.125%;
-  width: clamp(154px, 134.344px + 100vw * 0.0504, 220px);
-  z-index: 4;
-}
-
-.snippets li:nth-child(3) {
-  border-color: salmon;
-  bottom: 20%;
-  right: 13.75%;
-  width: clamp(168px, 146.55px + 100vw * 0.055, 240px);
-  z-index: 2;
-}
-
-.snippets li:nth-child(4) {
-  border-color: plum;
-  bottom: 8.25%;
-  left: 31.25%;
-  width: clamp(154px, 134.344px + 100vw * 0.0504, 220px);
-  z-index: 5;
-}
-
-.snippets li:nth-child(5) {
-  border-color: #32cd32;
-  left: 1.75%;
-  top: 37.25%;
-  width: clamp(154px, 134.344px + 100vw * 0.0504, 220px);
-  z-index: 3;
 }
 
 /* Main section for taglines */

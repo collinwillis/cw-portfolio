@@ -14,6 +14,30 @@ const HeroIntroduction = () => {
   const sectionRef = useRef<HTMLElement>(null);
   const [progress, setProgress] = useState(0);
   const [taglineProgress, setTaglineProgress] = useState(0);
+  const [isMounted, setIsMounted] = useState(false);
+
+  // Track when component has mounted to avoid hydration mismatch
+  useEffect(() => {
+    setIsMounted(true);
+  }, []);
+  const [viewportSize, setViewportSize] = useState({ width: 1920, height: 1080 }); // Default fallback
+
+  // Update viewport size on mount and resize
+  useEffect(() => {
+    const updateViewportSize = () => {
+      setViewportSize({
+        width: window.innerWidth,
+        height: window.innerHeight
+      });
+    };
+
+    // Set initial size
+    updateViewportSize();
+
+    // Listen for resize events
+    window.addEventListener('resize', updateViewportSize);
+    return () => window.removeEventListener('resize', updateViewportSize);
+  }, []);
 
   // Snippet data with transforms matching the original animation
   const snippets = [
@@ -21,8 +45,6 @@ const HeroIntroduction = () => {
       src: 'https://picsum.photos/600/500?random=1&blur=1',
       alt: 'Deposit snippet',
       borderColor: 'peru',
-      initialTransform: { x: -800, y: -800 }, // Off-screen but closer
-      finalTransform: { x: 0, y: 0 }, // Stacked on top of each other
       width: 'clamp(140px, 122.138px + 100vw * 0.0458, 200px)',
       aspectRatio: '600/500'
     },
@@ -30,8 +52,6 @@ const HeroIntroduction = () => {
       src: 'https://picsum.photos/660/684?random=2&blur=1',
       alt: 'Send snippet',
       borderColor: '#4169e1',
-      initialTransform: { x: 800, y: -800 }, // Off-screen but closer
-      finalTransform: { x: 0, y: 0 }, // Stacked on top of each other
       width: 'clamp(154px, 134.344px + 100vw * 0.0504, 220px)',
       aspectRatio: '660/684'
     },
@@ -39,8 +59,6 @@ const HeroIntroduction = () => {
       src: 'https://picsum.photos/720/720?random=3&blur=1',
       alt: 'Pay snippet',
       borderColor: 'salmon',
-      initialTransform: { x: 800, y: 800 }, // Off-screen but closer
-      finalTransform: { x: 0, y: 0 }, // Stacked on top of each other
       width: 'clamp(168px, 146.55px + 100vw * 0.055, 240px)',
       aspectRatio: '720/720'
     },
@@ -48,8 +66,6 @@ const HeroIntroduction = () => {
       src: 'https://picsum.photos/660/627?random=4&blur=1',
       alt: 'Exchange snippet',
       borderColor: 'plum',
-      initialTransform: { x: -800, y: 800 }, // Off-screen but closer
-      finalTransform: { x: 0, y: 0 }, // Stacked on top of each other
       width: 'clamp(154px, 134.344px + 100vw * 0.0504, 220px)',
       aspectRatio: '660/627'
     },
@@ -57,8 +73,6 @@ const HeroIntroduction = () => {
       src: 'https://picsum.photos/660/660?random=5&blur=1',
       alt: 'Card snippet',
       borderColor: '#32cd32',
-      initialTransform: { x: -1200, y: -400 }, // Further off-screen to prevent visibility
-      finalTransform: { x: 0, y: 0 }, // Stacked on top of each other
       width: 'clamp(154px, 134.344px + 100vw * 0.0504, 220px)',
       aspectRatio: '660/660'
     },
@@ -122,51 +136,104 @@ const HeroIntroduction = () => {
     },
   ];
 
+  // Cubic bezier function for smooth easing
+  const cubicBezier = (x1: number, y1: number, x2: number, y2: number, t: number): number => {
+    const cx = 3 * x1;
+    const bx = 3 * (x2 - x1) - cx;
+    const ax = 1 - cx - bx;
+    
+    const cy = 3 * y1;
+    const by = 3 * (y2 - y1) - cy;
+    const ay = 1 - cy - by;
+    
+    function sampleCurveX(t: number) {
+      return ((ax * t + bx) * t + cx) * t;
+    }
+    
+    function sampleCurveY(t: number) {
+      return ((ay * t + by) * t + cy) * t;
+    }
+    
+    function solveCurveX(x: number) {
+       let t0, t1, t2, x2, d2, i;
+       
+       for (t2 = x, i = 0; i < 8; i++) {
+         x2 = sampleCurveX(t2) - x;
+         if (Math.abs(x2) < 1e-6) return t2;
+         d2 = (3 * ax * t2 + 2 * bx) * t2 + cx;
+         if (Math.abs(d2) < 1e-6) break;
+         t2 = t2 - x2 / d2;
+       }
+      
+      t0 = 0;
+      t1 = 1;
+      t2 = x;
+      
+      if (t2 < t0) return t0;
+      if (t2 > t1) return t1;
+      
+      while (t0 < t1) {
+        x2 = sampleCurveX(t2);
+        if (Math.abs(x2 - x) < 1e-6) return t2;
+        if (x > x2) t0 = t2;
+        else t1 = t2;
+        t2 = (t1 - t0) * 0.5 + t0;
+      }
+      
+      return t2;
+    }
+    
+    return sampleCurveY(solveCurveX(t));
+  };
+
   useLenis((lenis) => {
     if (!sectionRef.current) return;
 
     const section = sectionRef.current;
-    const rect = section.getBoundingClientRect();
-    const sectionTop = rect.top + window.scrollY;
-    const sectionHeight = rect.height;
+    const sectionTop = section.offsetTop;
     const viewportHeight = window.innerHeight;
+    const scrollY = lenis?.scroll || 0;
     
-    // Calculate scroll progress through the section with scroll hijacking
-    // Speed up animation to complete earlier
-    const scrollStart = sectionRef.current.offsetTop;
-    const scrollDistance = window.innerHeight * 1.5; // Reduced from 2 to 1.5 for faster animation
-    const currentScroll = window.scrollY;
+    // Calculate scroll-based progress
+    // Start animation only when fully on the section (no buffer)
+    const scrollStart = sectionTop;
+    const scrollDistance = viewportHeight * 1.8; // Covers most of the 200vh section
+    const progress = Math.max(0, Math.min(1, (scrollY - scrollStart) / scrollDistance));
     
-    let progress = 0;
-    if (currentScroll >= scrollStart + scrollDistance) {
-      progress = 1; // Keep cards stacked even after scrolling past
-    } else if (currentScroll >= scrollStart) {
-      progress = (currentScroll - scrollStart) / scrollDistance;
-    }
-
-    // Apply smoother easing to the progress for better animation flow
-    const easedProgress = progress < 0.5
-      ? 2 * progress * progress // ease-in quadratic
-      : 1 - Math.pow(-2 * progress + 2, 2) / 2; // ease-in-out cubic
-
+    // Use proper cubic-bezier easing to match original
+    const easedProgress = cubicBezier(0.2, 0, 0, 1, progress);
     setProgress(easedProgress);
 
-    // Taglines start appearing when header animation is 60% complete
-    const taglineStart = 0.6; // Start taglines after 60% of animation
+    // Taglines animation starts when snippets are 50% complete
+    const taglineStart = 0.5;
     const taglineProgressValue = Math.max(0, Math.min(1, (easedProgress - taglineStart) / (1 - taglineStart)));
-    const easeOutCubic = (t: number) => 1 - Math.pow(1 - t, 3);
-    setTaglineProgress(easeOutCubic(taglineProgressValue));
+    setTaglineProgress(taglineProgressValue);
   });
 
-  // Function to calculate snippet transform based on scroll progress
+  // Function to calculate snippet transform using viewport-relative positioning
   const getSnippetTransform = (snippet: any, progress: number) => {
-    // Ensure cards stay stacked at (0,0) once animation completes
-    if (progress >= 1) {
-      return { x: 0, y: 0 };
-    }
+    // Get current viewport dimensions (only on client side after mount)
+    if (!isMounted) return { x: 0, y: 0 };
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
     
-    const x = snippet.initialTransform.x + (snippet.finalTransform.x - snippet.initialTransform.x) * progress;
-    const y = snippet.initialTransform.y + (snippet.finalTransform.y - snippet.initialTransform.y) * progress;
+    // Calculate positions that place cards just outside the viewport
+    // Based on the original relative positioning but scaled to viewport
+    const viewportOffsets = [
+      { x: -vw * 0.6, y: -vh * 0.4 },    // Snippet 1: Left and up, just outside
+      { x: vw * 0.6, y: -vh * 0.45 },    // Snippet 2: Right and up, just outside
+      { x: vw * 0.65, y: vh * 0.5 },     // Snippet 3: Right and down, just outside
+      { x: -vw * 0.55, y: vh * 0.55 },   // Snippet 4: Left and down, just outside
+      { x: -vw * 0.5, y: -vh * 0.1 },    // Snippet 5: Left, slightly up, just outside
+    ];
+    
+    const index = snippets.indexOf(snippet);
+    const offset = viewportOffsets[index] || { x: 0, y: 0 };
+    
+    // Animate from viewport edge offset to center (0,0)
+    const x = offset.x * (1 - progress);
+    const y = offset.y * (1 - progress);
+    
     return { x, y };
   };
 
@@ -189,6 +256,7 @@ const HeroIntroduction = () => {
           <ul className={styles.snippets}>
             {snippets.map((snippet, index) => {
               const transform = getSnippetTransform(snippet, progress);
+              const zIndexes = [5, 4, 2, 5, 3]; // Match original z-index values
               return (
                 <li
                   key={index}
@@ -198,8 +266,10 @@ const HeroIntroduction = () => {
                     left: '50%',
                     top: '50%',
                     width: snippet.width,
-                    zIndex: index + 1,
+                    zIndex: zIndexes[index],
                     transform: `translate(-50%, -50%) translate(${transform.x}px, ${transform.y}px)`,
+                    opacity: progress > 0 ? 1 : 0, // Match original: snippets start invisible
+                    transition: 'opacity 0.1s ease-out, transform 0.1s ease-out',
                   }}
                 >
                   <div className={styles.snippet}>
