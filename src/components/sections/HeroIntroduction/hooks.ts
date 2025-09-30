@@ -56,19 +56,21 @@ export const useScrollAnimation = (sectionRef: React.RefObject<HTMLElement | nul
     const sectionTop = section.offsetTop;
     const viewportHeight = window.innerHeight;
     const scrollY = lenis?.scroll || 0;
-    
-    // Calculate scroll-based progress
-    const scrollStart = sectionTop;
+
+    // Calculate scroll-based progress with Jeton-like behavior
+    const scrollStart = sectionTop - viewportHeight * 0.5; // Start animation much earlier for smooth entry
     const scrollDistance = viewportHeight * ANIMATION_CONFIG.SCROLL_DISTANCE_MULTIPLIER;
     const rawProgress = Math.max(0, Math.min(1, (scrollY - scrollStart) / scrollDistance));
-    
-    // Apply easing
+
+    // Apply smooth easing
     const easedProgress = applyEasing(rawProgress);
     setProgress(easedProgress);
 
-    // Taglines animation starts when snippets are at threshold
+    // Taglines animation with better timing
     const taglineStart = ANIMATION_CONFIG.TAGLINE_START_THRESHOLD;
-    const taglineProgressValue = Math.max(0, Math.min(1, (easedProgress - taglineStart) / (1 - taglineStart)));
+    const taglineRawProgress = Math.max(0, Math.min(1, (rawProgress - taglineStart) / (1 - taglineStart)));
+    // Apply easing to taglines too for smoother motion
+    const taglineProgressValue = applyEasing(taglineRawProgress);
     setTaglineProgress(taglineProgressValue);
   }, [sectionRef]);
 

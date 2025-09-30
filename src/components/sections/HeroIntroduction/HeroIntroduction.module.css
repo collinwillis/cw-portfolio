@@ -43,7 +43,7 @@
 }
 
 .title h2 {
-  font-size: clamp(72px, 57.726px + 100vw * 0.0366, 120px);
+  font-size: clamp(48px, 57.726px + 100vw * 0.0366, 120px);
   padding-bottom: 0.5em;
   line-height: 0.9;
   letter-spacing: 0;
@@ -53,6 +53,13 @@
   position: relative;
   text-align: center;
   white-space: pre-line;
+}
+
+@media only screen and (max-width: 743px) {
+  .title h2 {
+    font-size: clamp(36px, 10vw, 48px);
+    line-height: 1;
+  }
 }
 
 /* Snippets (Company Cards) - Updated for new structure */

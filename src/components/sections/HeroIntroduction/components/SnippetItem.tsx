@@ -18,30 +18,30 @@ const SnippetItem: React.FC<SnippetItemProps> = ({
   progress,
   zIndex,
 }) => {
+  // Width for each snippet card
+  const widths = [
+    'clamp(140px, 122.138px + 100vw * 0.0458, 200px)',
+    'clamp(154px, 134.344px + 100vw * 0.0504, 220px)',
+    'clamp(168px, 146.55px + 100vw * 0.055, 240px)',
+    'clamp(154px, 134.344px + 100vw * 0.0504, 220px)',
+    'clamp(154px, 134.344px + 100vw * 0.0504, 220px)',
+  ];
+
   return (
     <li
       style={{
         position: 'absolute',
         left: '50%',
         top: '50%',
-        width: '380px',
-        height: '160px',
+        width: widths[index] || widths[0],
         zIndex,
         transform: `translate(-50%, -50%) translate(${transform.x}px, ${transform.y}px)`,
-        opacity: progress > 0 ? 1 : 0,
-        transition: `opacity ${ANIMATION_CONFIG.TRANSITION_DURATION} ${ANIMATION_CONFIG.EASING}, transform ${ANIMATION_CONFIG.TRANSITION_DURATION} ${ANIMATION_CONFIG.EASING}`,
+        opacity: Math.min(1, progress * 2), // Gradual opacity based on progress
+        // No transition for direct scroll response
       }}
     >
-      <div
-        className={styles.snippetCard}
-        style={{
-          width: '380px',
-          height: '180px',
-        }}
-      >
-        <div className={styles.snippetContent}>
-          {snippet.content}
-        </div>
+      <div className={styles.snippetCard}>
+        {snippet.content}
       </div>
     </li>
   );

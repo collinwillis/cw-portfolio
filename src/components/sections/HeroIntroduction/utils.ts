@@ -64,21 +64,25 @@ export const getSnippetTransform = (
   isMounted: boolean
 ): Transform => {
   if (!isMounted) return { x: 0, y: 0 };
-  
+
   const { width: vw, height: vh } = viewportSize;
   const index = snippets.indexOf(snippet);
-  const offset = VIEWPORT_OFFSETS[index] || { x: 0, y: 0 };
-  
-  // Calculate positions that place cards just outside the viewport
-  const viewportOffset = {
-    x: vw * offset.x,
-    y: vh * offset.y,
-  };
-  
-  // Animate from viewport edge offset to center (0,0)
-  const x = viewportOffset.x * (1 - progress);
-  const y = viewportOffset.y * (1 - progress);
-  
+
+  // Starting positions for each card - further outside viewport for dramatic entry
+  const startPositions = [
+    { x: -vw * 0.6, y: -vh * 0.6 },   // Left top - comes from outside viewport
+    { x: vw * 0.6, y: -vh * 0.6 },    // Right top - comes from outside viewport
+    { x: vw * 0.65, y: vh * 0.6 },    // Right bottom - comes from outside viewport
+    { x: -vw * 0.55, y: vh * 0.65 },  // Left bottom - comes from outside viewport
+    { x: -vw * 0.7, y: -vh * 0.2 },   // Far left - comes from outside viewport
+  ];
+
+  const startPos = startPositions[index] || { x: 0, y: 0 };
+
+  // All cards animate to center (0,0) to create the stacked effect
+  const x = startPos.x * (1 - progress);
+  const y = startPos.y * (1 - progress);
+
   return { x, y };
 };
 

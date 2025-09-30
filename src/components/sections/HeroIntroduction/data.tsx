@@ -82,30 +82,29 @@ export const snippetsData: SnippetData[] = [
 
 export const taglinesData: TaglineData[] = [
   {
-    id: 'web',
-    title: 'Web',
+    id: 'add',
+    title: 'Add',
     icon: (
-      <svg viewBox="0 0 24 24" fill="currentColor">
-        <path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zM4 6h16v10H4V6z"/>
-        <path d="M6 8h2v2H6zm3 0h9v1H9zm0 2h6v1H9z"/>
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M12 5v14M5 12h14" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" fill="none"/>
       </svg>
     )
   },
   {
-    id: 'mobile',
-    title: 'Mobile',
+    id: 'send',
+    title: 'Send',
     icon: (
-      <svg viewBox="0 0 24 24" fill="currentColor">
-        <path d="M17 2H7c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM7 4h10v12H7V4z"/>
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none"/>
       </svg>
     )
   },
   {
-    id: 'desktop',
-    title: 'Desktop',
+    id: 'exchange',
+    title: 'Exchange',
     icon: (
-      <svg viewBox="0 0 24 24" fill="currentColor">
-        <path d="M21 2H3c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h7l-2 3v1h8v-1l-2-3h7c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 12H3V4h18v10z"/>
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M7 10l5-5m0 0l5 5m-5-5v14M17 14l-5 5m0 0l-5-5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none"/>
       </svg>
     )
   }

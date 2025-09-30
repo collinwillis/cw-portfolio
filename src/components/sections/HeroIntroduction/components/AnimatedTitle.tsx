@@ -11,15 +11,15 @@ const AnimatedTitle: React.FC<AnimatedTitleProps> = ({ progress }) => {
 
   return (
     <div className={styles.title}>
-      <h2 
+      <h2
         style={{
-          transform: `scale(${scale})`,
-          transformOrigin: 'center',
-          transition: `transform ${ANIMATION_CONFIG.TRANSITION_DURATION} ${ANIMATION_CONFIG.EASING}`,
+          transform: `scale(${scale}, ${scale})`, // Use both X and Y scale like Jeton
+          transformOrigin: 'center center',
+          // No transition for immediate scroll-based response
           opacity: 1
         }}
       >
-        Trusted by{'\n'}Industry Leaders
+        Unify your{'\n'}finances
       </h2>
     </div>
   );
