@@ -1,0 +1,333 @@
+/**
+ * AboutMe Section - 1:1 Replica of Jeton Testimonials
+ * Uses extracted Jeton CSS classes and structure
+ */
+
+/* ============================================================================
+   CSS CUSTOM PROPERTIES
+   ============================================================================ */
+
+.section {
+  /* Spacing Variables - matching Jeton */
+  --8: 8px;
+  --16: 16px;
+  --80: 80px;
+  --120-64: clamp(64px, 47.347px + 100vw * 0.0427, 120px);
+
+  /* Grid System Variables */
+  --grid-gap: clamp(4px, -1.967px + 100vw * 0.0153, 24px);
+  --grid-margin: clamp(16px, 2.896px + 100vw * 0.0336, 60px);
+  --grid-padding: calc(var(--grid-margin) - var(--grid-gap) * 0.5);
+
+  /* Column Width Calculations */
+  --cols-4: calc((100vw - 2 * var(--grid-padding)) / 4 - var(--grid-gap));
+}
+
+/* Viewport >= 2000px - Scale to viewport width */
+@media only screen and (min-width: 2000px) {
+  .section {
+    --8: 0.4vw;
+    --16: 0.8vw;
+    --80: 4vw;
+    --120-64: 6vw;
+  }
+}
+
+/* ============================================================================
+   SECTION CONTAINER - Exact Jeton Structure
+   ============================================================================ */
+
+.section {
+  position: relative;
+  padding-bottom: var(--120-64);
+  overflow: hidden;
+  min-height: 100vh;
+}
+
+/* All direct children except background get relative positioning */
+.section > :not(.background) {
+  position: relative;
+}
+
+/* ============================================================================
+   BACKGROUND
+   ============================================================================ */
+
+.background {
+  position: absolute;
+  inset: 0;
+  background-color: #f73b20; /* Jeton brand color */
+}
+
+.backgroundOverlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* ============================================================================
+   HEADING CONTAINER
+   ============================================================================ */
+
+.container {
+  display: flex;
+  flex-flow: row wrap;
+  margin-left: auto;
+  margin-right: auto;
+  max-width: none;
+  padding-left: var(--grid-padding);
+  padding-right: var(--grid-padding);
+  width: 100%;
+  justify-content: center;
+  text-align: center;
+}
+
+.heading {
+  /* Typography - matching Jeton title-3 */
+  font-size: clamp(40px, 28.105px + 100vw * 0.0305, 80px);
+  letter-spacing: 0.01em;
+  line-height: 1;
+  font-weight: 500; /* -medium */
+
+  /* Spacing */
+  margin-top: var(--80);
+  margin-bottom: var(--120-64);
+
+  /* Color - matching color-orange-25 */
+  color: #fff6f5;
+
+  /* Layout */
+  flex: 0 0 62.5%;
+  max-width: 62.5%;
+  padding-left: calc(var(--grid-gap) * 0.5);
+  padding-right: calc(var(--grid-gap) * 0.5);
+}
+
+@media only screen and (max-width: 743px) {
+  .heading {
+    letter-spacing: 0;
+    margin-top: 96px;
+    flex: 0 0 100%;
+    max-width: 100%;
+  }
+}
+
+@media only screen and (min-width: 2000px) {
+  .heading {
+    font-size: 4vw;
+  }
+}
+
+@media screen and (max-width: 1290px) {
+  .heading {
+    flex: 0 0 75%;
+    max-width: 75%;
+  }
+}
+
+/* ============================================================================
+   CARDS CONTAINER
+   ============================================================================ */
+
+.cards {
+  /* Responsive width - matching w-cols-4, lg-w-cols-6, sm-w-cols-8, xs-w-cols-15 */
+  width: var(--cols-4);
+
+  /* Centering - mx-auto */
+  margin-left: auto;
+  margin-right: auto;
+
+  /* Reset list styles */
+  padding: 0;
+  list-style: none;
+
+  /* Positioning */
+  position: relative;
+
+  /* Typography - body -book */
+  font-size: 16px;
+  line-height: 1.5;
+  letter-spacing: 0.03em;
+  font-weight: 450; /* book weight */
+
+  /* Color */
+  color: #fff; /* color-white */
+}
+
+@media only screen and (min-width: 2000px) {
+  .cards {
+    font-size: 0.8vw;
+  }
+}
+
+/* Responsive column widths */
+@media only screen and (max-width: 1440px) {
+  .cards {
+    width: calc((100vw - 2 * var(--grid-padding)) / 2.6667 - var(--grid-gap));
+  }
+}
+
+@media only screen and (max-width: 1023px) {
+  .cards {
+    width: calc((100vw - 2 * var(--grid-padding)) / 2 - var(--grid-gap));
+  }
+}
+
+@media only screen and (max-width: 743px) {
+  .cards {
+    width: calc((100vw - 2 * var(--grid-padding)) / 1.0667 - var(--grid-gap));
+  }
+}
+
+/* ============================================================================
+   LIST ITEMS - Z-INDEX STACKING
+   ============================================================================ */
+
+.cards li {
+  position: relative;
+  will-change: transform; /* ~t class for performance */
+}
+
+/* Exact Jeton z-index stacking order */
+.cards li:nth-child(1) {
+  z-index: 15;
+}
+
+.cards li:nth-child(2) {
+  z-index: 14;
+}
+
+.cards li:nth-child(3) {
+  z-index: 13;
+}
+
+.cards li:nth-child(4) {
+  z-index: 12;
+}
+
+.cards li:nth-child(5) {
+  z-index: 11;
+}
+
+.cards li:nth-child(6) {
+  z-index: 10;
+}
+
+.cards li:nth-child(7) {
+  z-index: 9;
+}
+
+.cards li:nth-child(8) {
+  z-index: 8;
+}
+
+.cards li:nth-child(9) {
+  z-index: 7;
+}
+
+.cards li:nth-child(10) {
+  z-index: 6;
+}
+
+/* ============================================================================
+   CARD STYLING - Glassmorphism Effect
+   ============================================================================ */
+
+.card {
+  /* Glassmorphism */
+  -webkit-backdrop-filter: blur(40px);
+  backdrop-filter: blur(40px);
+  background: hsla(0, 0%, 100%, 0.1); /* 10% white transparency */
+
+  /* Visual */
+  border-radius: var(--16);
+  box-shadow: 0 -4px 16px 0 rgba(0, 0, 0, 0.05);
+
+  /* Layout */
+  display: block;
+  margin: var(--8) 0;
+  padding: var(--16);
+  position: relative;
+
+  /* Transform origin - bottom center for scroll animations */
+  transform-origin: 50% 100%;
+
+  /* Performance */
+  will-change: transform;
+}
+
+/* ============================================================================
+   CARD CONTENT
+   ============================================================================ */
+
+.cardTitle {
+  margin: 0 0 var(--8) 0;
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.cardDescription {
+  margin: 0;
+  opacity: 0.7; /* opacity-70 */
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+/* ============================================================================
+   CARD FOOTER - Avatar and Name
+   ============================================================================ */
+
+.cardFooter {
+  /* Flex layout - flex gap-8 items-center */
+  display: flex;
+  gap: var(--8);
+  align-items: center;
+
+  /* Spacing */
+  margin-top: var(--16);
+
+  /* Typography */
+  font-size: 16px;
+}
+
+/* ============================================================================
+   AVATAR COMPONENT
+   ============================================================================ */
+
+.avatar {
+  --size: 40px;
+
+  /* Colors via CSS custom properties */
+  background-color: var(--background-color, #fff);
+  color: var(--color, #f73b20);
+
+  /* Layout - inline-flex place-center */
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  /* Size */
+  width: var(--size);
+  height: var(--size);
+
+  /* Shape - br-full */
+  border-radius: 100%;
+}
+
+@media only screen and (min-width: 2000px) {
+  .avatar {
+    --size: 2vw;
+  }
+}
+
+.avatarText {
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+@media only screen and (min-width: 2000px) {
+  .avatarText {
+    font-size: 0.8vw;
+  }
+}

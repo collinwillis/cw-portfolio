@@ -1,0 +1,562 @@
+/**
+ * TESTIMONIALS SECTION - CSS CLASSES
+ * Extracted from Jeton.com testimonials section
+ *
+ * This file contains all CSS class definitions used in the client testimonials section.
+ * Classes are organized by category with detailed comments on usage and context.
+ */
+
+/* ============================================================================
+   CSS CUSTOM PROPERTIES (CSS Variables)
+   ============================================================================ */
+
+:root {
+  /* Viewport width accounting for scrollbar */
+  --100vw: calc(100vw - var(--sbw, 0px));
+
+  /* Grid System Variables */
+  --grid-gap: clamp(4px, -1.967px + 100vw * 0.0153, 24px);
+  --grid-half-gap: calc(var(--grid-gap) * 0.5);
+  --grid-margin: clamp(16px, 2.896px + 100vw * 0.0336, 60px);
+  --grid-padding: calc(var(--grid-margin) - var(--grid-gap) * 0.5);
+  --grid-width: calc(var(--100vw) - var(--grid-margin) * 2);
+
+  /* Spacing Variables */
+  --8: 8px;
+  --16: 16px;
+  --80: 80px;
+  --120-64: clamp(64px, 47.347px + 100vw * 0.0427, 120px);
+
+  /* Column Width Calculations for Responsive Grid */
+  --cols-4: calc((var(--100vw) - 2 * var(--grid-padding)) / 4 - var(--grid-gap));
+  --cols-6: calc((var(--100vw) - 2 * var(--grid-padding)) / 2.6667 - var(--grid-gap));
+  --cols-8: calc((var(--100vw) - 2 * var(--grid-padding)) / 2 - var(--grid-gap));
+  --cols-15: calc((var(--100vw) - 2 * var(--grid-padding)) / 1.0667 - var(--grid-gap));
+}
+
+/* Viewport >= 2000px - Scale to viewport width */
+@media only screen and (min-width: 2000px) {
+  :root {
+    --8: 0.4vw;
+    --16: 0.8vw;
+    --80: 4vw;
+    --120-64: 6vw;
+    --grid-gap: 1.2vw;
+    --grid-margin: 3vw;
+  }
+}
+
+
+/* ============================================================================
+   TESTIMONIALS SECTION - Main Container
+   ============================================================================ */
+
+/**
+ * Main testimonials section container
+ * Used on: <section class="_client-testimonials">
+ */
+._client-testimonials {
+  overflow: hidden;
+}
+
+/**
+ * All direct children except background get relative positioning
+ * This ensures proper z-index stacking context
+ */
+._client-testimonials > :not(.background) {
+  position: relative;
+}
+
+/**
+ * Background container styling
+ * Used on: <div class="background">
+ * Contains the parallax background image
+ */
+._client-testimonials .background {
+  background-color: #f73b20; /* Jeton brand red/orange */
+}
+
+/**
+ * Mobile adjustments for heading spacing
+ */
+@media only screen and (max-width: 743px) {
+  ._client-testimonials h2 {
+    margin-top: 96px;
+  }
+}
+
+/**
+ * List items positioning
+ * Each testimonial card li element needs relative positioning for z-index
+ */
+._client-testimonials li {
+  position: relative;
+}
+
+/**
+ * Z-INDEX STACKING ORDER
+ * Creates a cascading stack effect for testimonial cards
+ * Cards appear to stack with the first card on top (z-index 15)
+ * Supports up to 15 testimonials with proper stacking
+ */
+._client-testimonials li:nth-child(0) { z-index: 16; }
+._client-testimonials li:first-child { z-index: 15; }
+._client-testimonials li:nth-child(2) { z-index: 14; }
+._client-testimonials li:nth-child(3) { z-index: 13; }
+._client-testimonials li:nth-child(4) { z-index: 12; }
+._client-testimonials li:nth-child(5) { z-index: 11; }
+._client-testimonials li:nth-child(6) { z-index: 10; }
+._client-testimonials li:nth-child(7) { z-index: 9; }
+._client-testimonials li:nth-child(8) { z-index: 8; }
+._client-testimonials li:nth-child(9) { z-index: 7; }
+._client-testimonials li:nth-child(10) { z-index: 6; }
+._client-testimonials li:nth-child(11) { z-index: 5; }
+._client-testimonials li:nth-child(12) { z-index: 4; }
+._client-testimonials li:nth-child(13) { z-index: 3; }
+._client-testimonials li:nth-child(14) { z-index: 2; }
+._client-testimonials li:nth-child(15) { z-index: 1; }
+
+/**
+ * TESTIMONIAL CARD STYLING
+ * Used on: <div class="card">
+ * Creates glassmorphism effect with backdrop blur and semi-transparent background
+ * Cards have animations applied via inline styles (translate, scale, clip-path)
+ */
+._client-testimonials .card {
+  -webkit-backdrop-filter: blur(40px);
+  backdrop-filter: blur(40px);
+  background: hsla(0, 0%, 100%, 0.1); /* 10% white transparency */
+  border-radius: var(--16);
+  box-shadow: 0 -4px 16px 0 rgba(0, 0, 0, 0.05);
+  display: block;
+  margin: var(--8) 0;
+  padding: var(--16);
+  position: relative;
+  transform-origin: 50% 100%; /* Transform from bottom center for scroll animations */
+}
+
+
+/* ============================================================================
+   AVATAR COMPONENT
+   ============================================================================ */
+
+/**
+ * Avatar circle for user initials
+ * Used on: <span class="_avatar">
+ * Uses CSS custom properties for dynamic color theming:
+ * --color: text color
+ * --background-color: background color
+ */
+._avatar {
+  --size: 40px;
+  background-color: var(--background-color, #fff);
+  color: var(--color, #f73b20);
+  display: inline-block;
+  height: var(--size);
+  width: var(--size);
+}
+
+@media only screen and (min-width: 2000px) {
+  ._avatar {
+    --size: 2vw;
+  }
+}
+
+
+/* ============================================================================
+   LAYOUT UTILITIES - Positioning & Display
+   ============================================================================ */
+
+/**
+ * Position utilities
+ * Used throughout testimonials for layering and positioning
+ */
+.relative {
+  position: relative;
+}
+
+.absolute {
+  position: absolute;
+}
+
+/**
+ * Inset utility - pins element to all edges
+ * Used on: background images and overlays
+ */
+.inset-0 {
+  height: 100%;
+  inset: 0;
+  width: 100%;
+}
+
+/**
+ * Flex display utilities
+ */
+.flex {
+  display: flex;
+}
+
+.inline-flex {
+  display: inline-flex;
+}
+
+/**
+ * Flex alignment utilities
+ */
+.items-center {
+  align-items: center;
+}
+
+.justify-center {
+  justify-content: center;
+}
+
+/**
+ * Combined alignment utility
+ * Centers both horizontally and vertically
+ * Used on: avatar containers
+ */
+.place-center {
+  align-items: center;
+  justify-content: center;
+  place-items: center;
+}
+
+
+/* ============================================================================
+   GRID SYSTEM
+   ============================================================================ */
+
+/**
+ * Main grid row container
+ * Used on: <div class="g-row">
+ * Creates a flexbox-based responsive grid system
+ */
+.g-row {
+  display: flex;
+  flex-flow: row wrap;
+  margin-left: auto;
+  margin-right: auto;
+  max-width: none;
+  padding-left: var(--grid-padding) !important;
+  padding-right: var(--grid-padding) !important;
+  width: 100%;
+}
+
+/**
+ * Grid column base
+ * Used on: <h2 class="g-col">
+ */
+.g-col {
+  flex: 1 1 0px;
+  min-width: auto;
+  padding-left: var(--grid-half-gap);
+  padding-right: var(--grid-half-gap);
+}
+
+/**
+ * Responsive column widths
+ * xxl-10: 10 columns out of 16 (62.5% width)
+ * Used on: section heading
+ */
+.xxl-10 {
+  flex: 0 0 62.5%;
+  max-width: 62.5%;
+}
+
+/* md-12: 12 columns out of 16 (75% width) at medium screens */
+@media screen and (max-width: 1290px) {
+  .md-12 {
+    flex: 0 0 75%;
+    max-width: 75%;
+  }
+}
+
+/* xs-16: 16 columns out of 16 (100% width) at small screens */
+@media screen and (max-width: 743px) {
+  .xs-16 {
+    flex: 0 0 100%;
+    max-width: 100%;
+  }
+}
+
+
+/* ============================================================================
+   RESPONSIVE WIDTH CLASSES
+   ============================================================================ */
+
+/**
+ * Custom width utilities for testimonial cards
+ * Uses calculated column widths based on viewport
+ */
+
+/* Default: 4 columns wide (largest screens) */
+.w-cols-4 {
+  width: var(--cols-4);
+}
+
+/* Large screens: 6 columns wide */
+@media only screen and (max-width: 1440px) {
+  .lg-w-cols-6 {
+    width: var(--cols-6);
+  }
+}
+
+/* Small screens: 8 columns wide */
+@media only screen and (max-width: 1023px) {
+  .sm-w-cols-8 {
+    width: var(--cols-8);
+  }
+}
+
+/* Extra small screens: 15 columns wide (nearly full width) */
+@media only screen and (max-width: 743px) {
+  .xs-w-cols-15 {
+    width: var(--cols-15);
+  }
+}
+
+
+/* ============================================================================
+   SPACING UTILITIES - Margins & Padding
+   ============================================================================ */
+
+/**
+ * Margin utilities
+ */
+.mt-16 {
+  margin-top: var(--16);
+}
+
+.mt-80 {
+  margin-top: var(--80);
+}
+
+.mb-120-64 {
+  margin-bottom: var(--120-64);
+}
+
+/**
+ * Horizontal centering
+ * Used on: testimonials list
+ */
+.mx-auto {
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/**
+ * Padding utilities
+ */
+.pb-120-64 {
+  padding-bottom: var(--120-64);
+}
+
+
+/* ============================================================================
+   GAP UTILITIES - Flexbox & Grid Gaps
+   ============================================================================ */
+
+/**
+ * Gap-8: 8px gap between flex/grid items
+ * Used on: avatar + name container
+ */
+.gap-8 {
+  gap: var(--8);
+}
+
+
+/* ============================================================================
+   TYPOGRAPHY
+   ============================================================================ */
+
+/**
+ * Typography base classes
+ */
+.body {
+  font-size: 16px;
+  line-height: 1.5;
+  letter-spacing: 0.03em;
+}
+
+@media only screen and (min-width: 2000px) {
+  .body {
+    font-size: 0.8vw;
+  }
+}
+
+/**
+ * Font weights
+ */
+.-book {
+  font-weight: 450; /* Book weight */
+}
+
+.-medium {
+  font-weight: 500; /* Medium weight */
+}
+
+/**
+ * Heading styles
+ * title-3: Main section heading size
+ */
+.title-3 {
+  font-size: clamp(40px, 28.105px + 100vw * 0.0305, 80px);
+  letter-spacing: 0.01em;
+  line-height: 1;
+}
+
+@media only screen and (max-width: 743px) {
+  .title-3 {
+    letter-spacing: 0;
+  }
+}
+
+@media only screen and (min-width: 2000px) {
+  .title-3 {
+    font-size: 4vw;
+  }
+}
+
+/**
+ * Responsive typography override for small screens
+ * xs-title-4: Makes title smaller on mobile
+ */
+@media only screen and (max-width: 743px) {
+  .xs-title-4 {
+    font-size: clamp(32px, 22.484px + 100vw * 0.0244, 64px);
+    letter-spacing: 0.01em;
+    line-height: 1.1;
+  }
+}
+
+@media only screen and (max-width: 743px) and (max-width: 743px) {
+  .xs-title-4 {
+    letter-spacing: 0;
+  }
+}
+
+/**
+ * Text alignment
+ */
+.text-center {
+  text-align: center;
+}
+
+
+/* ============================================================================
+   COLOR UTILITIES
+   ============================================================================ */
+
+/**
+ * Text colors used in testimonials section
+ */
+.color-white {
+  color: #fff;
+}
+
+.color-orange-25 {
+  color: #fff6f5; /* Very light orange/cream - used for heading */
+}
+
+
+/* ============================================================================
+   VISUAL EFFECTS
+   ============================================================================ */
+
+/**
+ * Opacity utility
+ * Used on: testimonial body text for subtle appearance
+ */
+.opacity-70 {
+  opacity: 0.7;
+}
+
+/**
+ * Object fit utility
+ * Used on: background image to cover container
+ */
+.object-cover {
+  -o-object-fit: cover;
+  object-fit: cover;
+}
+
+/**
+ * Border radius utility
+ */
+.br-full {
+  border-radius: 100%;
+}
+
+/**
+ * Performance optimization
+ * ~t class: Enables hardware acceleration for transforms
+ * Used on: animated cards and background image
+ */
+.\~t {
+  will-change: transform;
+}
+
+
+/* ============================================================================
+   CLASSES WITHOUT DEFINITIONS (From External Stylesheets)
+   ============================================================================ */
+
+/**
+ * NOTE: The following classes are used in the HTML but have NO CSS definitions
+ * in the main stylesheet. They may be coming from external stylesheets or
+ * are simply container classes without styles:
+ *
+ * .cards - Used as class on <ul> but no associated CSS
+ * .background - Only exists as scoped '._client-testimonials .background'
+ * .card - Only exists as scoped '._client-testimonials .card'
+ */
+
+
+/* ============================================================================
+   USAGE SUMMARY
+   ============================================================================ */
+
+/**
+ * HTML STRUCTURE REFERENCE:
+ *
+ * <section class="_client-testimonials relative pb-120-64">
+ *   <div class="background absolute inset-0">
+ *     <img class="absolute inset-0 object-cover ~t" />
+ *   </div>
+ *
+ *   <div class="g-row justify-center text-center color-orange-25">
+ *     <h2 class="g-col xxl-10 md-12 xs-16 title-3 xs-title-4 -medium mt-80 mb-120-64">
+ *       Hear it from our clients
+ *     </h2>
+ *   </div>
+ *
+ *   <ul class="cards w-cols-4 lg-w-cols-6 sm-w-cols-8 xs-w-cols-15 mx-auto color-white body -book relative">
+ *     <li>
+ *       <div class="card ~t">
+ *         <p>Title</p>
+ *         <p class="opacity-70">Body text</p>
+ *         <div class="flex gap-8 items-center mt-16">
+ *           <span class="_avatar inline-flex place-center br-full">
+ *             <span class="body">Initials</span>
+ *           </span>
+ *           <span>Name</span>
+ *         </div>
+ *       </div>
+ *     </li>
+ *   </ul>
+ * </section>
+ *
+ * ANIMATION NOTES:
+ * - Cards have inline style transforms applied dynamically via JavaScript
+ * - Transforms include: translate(), scale(), and clip-path for scroll effects
+ * - Background image has parallax effect via transform: translate3d()
+ * - The ~t class enables will-change: transform for better performance
+ *
+ * KEY DESIGN PATTERNS:
+ * 1. Glassmorphism: backdrop-filter blur + semi-transparent backgrounds
+ * 2. Z-index stacking: Cards stack with first card on top (z-index 15 → 1)
+ * 3. Fluid responsive design: Uses clamp() and calc() for smooth scaling
+ * 4. CSS custom properties: Centralized spacing and grid calculations
+ * 5. Transform origin: Cards scale from bottom center (50% 100%)
+ */
