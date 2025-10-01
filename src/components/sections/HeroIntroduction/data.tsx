@@ -1,6 +1,30 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { SnippetData, TaglineData } from './types';
 import styles from './HeroIntroduction.module.css';
+import { Palette, Code2, Send } from 'lucide-react';
+
+const CurrentTime = () => {
+  const [time, setTime] = useState('');
+
+  useEffect(() => {
+    const updateTime = () => {
+      const now = new Date();
+      const hours = now.getHours();
+      const minutes = now.getMinutes();
+      const ampm = hours >= 12 ? 'PM' : 'AM';
+      const displayHours = hours % 12 || 12;
+      const displayMinutes = minutes.toString().padStart(2, '0');
+      setTime(`${displayHours}:${displayMinutes} ${ampm}`);
+    };
+
+    updateTime();
+    const interval = setInterval(updateTime, 60000); // Update every minute
+
+    return () => clearInterval(interval);
+  }, []);
+
+  return <span className={styles.timeValue}>{time || '12:00 PM'}</span>;
+};
 
 export const snippetsData: SnippetData[] = [
   {
@@ -31,7 +55,7 @@ export const snippetsData: SnippetData[] = [
           </div>
           <div className={styles.flightTime}>
             <span className={styles.timeLabel}>Departure</span>
-            <span className={styles.timeValue}>2:45 PM</span>
+            <CurrentTime />
           </div>
         </div>
       </div>
@@ -189,34 +213,18 @@ export const snippetsData: SnippetData[] = [
 
 export const taglinesData: TaglineData[] = [
   {
-    id: 'frontend',
-    title: 'Frontend',
-    icon: (
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-        <path d="M12 2L2 7l10 5 10-5-10-5z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-        <path d="M2 17l10 5 10-5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-        <path d="M2 12l10 5 10-5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-      </svg>
-    )
+    id: 'design',
+    title: 'Design',
+    icon: <Palette size={24} />
   },
   {
-    id: 'backend',
-    title: 'Backend',
-    icon: (
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-        <ellipse cx="12" cy="5" rx="9" ry="3" stroke="currentColor" strokeWidth="2"/>
-        <path d="M3 5v14c0 1.66 4.03 3 9 3s9-1.34 9-3V5" stroke="currentColor" strokeWidth="2"/>
-        <path d="M3 12c0 1.66 4.03 3 9 3s9-1.34 9-3" stroke="currentColor" strokeWidth="2"/>
-      </svg>
-    )
+    id: 'build',
+    title: 'Build',
+    icon: <Code2 size={24} />
   },
   {
-    id: 'cloud',
-    title: 'Cloud',
-    icon: (
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-        <path d="M18 10h-1.26A8 8 0 109 20h9a5 5 0 000-10z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none"/>
-      </svg>
-    )
+    id: 'ship',
+    title: 'Ship',
+    icon: <Send size={24} />
   }
 ];

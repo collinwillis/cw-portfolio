@@ -24,7 +24,7 @@ const AnimatedTitle: React.FC<AnimatedTitleProps> = ({ progress }) => {
           color: '#1f2937 !important', // Better UI black (gray-800)
         }}
       >
-        Building <span style={{ color: '#3b82f6' }}>tomorrow's</span>{'\n'}solutions
+        Software for{'\n'}<span style={{ color: '#3b82f6' }}>millions</span>
       </h2>
     </div>
   );

@@ -18,15 +18,15 @@ const SnippetItem: React.FC<SnippetItemProps> = ({
   progress,
   zIndex,
 }) => {
-  // Card dimensions - premium proportions with more refined shapes like Jeton
+  // Card dimensions - premium proportions optimized for content
   const getCardDimensions = () => {
     // Premium card dimensions with better aspect ratios for content
     const cardConfigs = [
-      { width: 360, height: 260 }, // American Airlines - wide flight card (increased height)
-      { width: 320, height: 280 }, // Federal Reserve - chart card (increased height)
-      { width: 300, height: 360 }, // TaxAct - tall refund card
-      { width: 340, height: 300 }, // Consumer Direct - loan details card
-      { width: 380, height: 280 }, // Bilfinger - project dashboard
+      { width: 340, height: 240 }, // American Airlines - compact flight card
+      { width: 340, height: 240 }, // Federal Reserve - chart card (reduced height)
+      { width: 320, height: 360 }, // TaxAct - tall refund card (increased for progress bar)
+      { width: 320, height: 280 }, // Consumer Direct - loan details card
+      { width: 340, height: 260 }, // Bilfinger - project dashboard
     ];
 
     const config = cardConfigs[index];
