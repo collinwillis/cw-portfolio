@@ -4,10 +4,10 @@ import { useEffect, useRef, type MutableRefObject } from 'react';
 import { prefersReducedMotion } from '@/src/lib/hooks';
 
 /**
- * A live lock screen wallpaper: domain-warped noise in the ultramarine
- * palette, drifting slowly and leaning toward the pointer. Renders at a
- * capped resolution, pauses off screen, and falls back to the CSS gradient
- * behind it when WebGL is unavailable.
+ * A live wallpaper: a mesh gradient of daybreak colors, azure sky with warm
+ * coral and gold light, drifting slowly under a faint silk sheen and leaning
+ * toward the pointer. Renders at a capped resolution, pauses off screen, and
+ * falls back to the CSS gradient behind it when WebGL is unavailable.
  */
 
 const VERTEX = `
@@ -29,11 +29,13 @@ uniform float u_time;
 uniform vec2 u_pointer;
 uniform float u_unlock;
 
-const vec3 ABYSS = vec3(0.027, 0.043, 0.239);
-const vec3 DEEP = vec3(0.106, 0.145, 0.722);
-const vec3 ULTRA = vec3(0.169, 0.227, 0.949);
-const vec3 HAZE = vec3(0.725, 0.761, 1.0);
-const vec3 VIOLET = vec3(0.47, 0.33, 1.0);
+const vec3 COBALT = vec3(0.106, 0.341, 0.871);
+const vec3 AZURE = vec3(0.208, 0.533, 1.0);
+const vec3 SKY = vec3(0.533, 0.776, 1.0);
+const vec3 HORIZON = vec3(1.0, 0.95, 0.87);
+const vec3 SUN = vec3(1.0, 0.765, 0.318);
+const vec3 CORAL = vec3(1.0, 0.482, 0.373);
+const vec3 LIGHT = vec3(1.0, 0.98, 0.95);
 
 float hash(vec2 p) {
   p = fract(p * vec2(123.34, 456.21));
@@ -64,31 +66,46 @@ float fbm(vec2 p) {
   return value;
 }
 
+// One soft light source in the mesh.
+vec3 blob(vec2 p, vec2 center, float radius, vec3 color, inout float weight) {
+  vec2 d = p - center;
+  float k = exp(-dot(d, d) / (radius * radius));
+  weight += k;
+  return color * k;
+}
+
 void main() {
   vec2 uv = gl_FragCoord.xy / u_resolution;
-  vec2 p = (gl_FragCoord.xy - 0.5 * u_resolution) / min(u_resolution.x, u_resolution.y);
-  p *= 0.95;
-  p += u_pointer * 0.12;
-  float t = u_time * 0.04;
+  float aspect = u_resolution.x / u_resolution.y;
+  vec2 p = vec2(uv.x * aspect, uv.y);
+  float t = u_time * 0.05;
 
-  vec2 q = vec2(fbm(p + vec2(0.0, t)), fbm(p + vec2(5.2, 1.3) - t));
-  vec2 r = vec2(
-    fbm(p + 2.6 * q + vec2(1.7, 9.2) + 0.6 * t),
-    fbm(p + 2.6 * q + vec2(8.3, 2.8) - 0.5 * t)
-  );
-  float f = fbm(p + 2.4 * r);
+  // Warp the space softly so the colors flow like silk instead of sitting in circles.
+  vec2 warp = vec2(fbm(p * 1.4 + vec2(t, -t)), fbm(p * 1.4 + vec2(3.1 - t, 1.7 + t))) - 0.5;
+  p += warp * 0.24 + u_pointer * vec2(0.05, 0.03);
 
-  vec3 color = mix(ABYSS, DEEP, smoothstep(0.08, 0.42, f));
-  color = mix(color, ULTRA, smoothstep(0.3, 0.62, f));
-  color = mix(color, VIOLET, smoothstep(0.4, 1.0, length(q)) * 0.34);
-  float ridge = smoothstep(0.54, 0.9, f + 0.18 * r.x);
-  color = mix(color, HAZE, ridge * 0.58);
-  color = pow(color, vec3(0.94));
+  float w = 0.0;
+  vec3 c = vec3(0.0);
+  // Sky across the top and left; the sun comes up in the lower right.
+  // Blue never meets warm directly: a pale horizon sits between them,
+  // so the blend runs blue, white, gold, the way a real sunrise does.
+  c += blob(p, vec2((0.24 + 0.04 * sin(t * 1.3)) * aspect, 1.0 + 0.03 * cos(t)), 0.62, COBALT, w);
+  c += blob(p, vec2((0.56 + 0.05 * cos(t * 0.9)) * aspect, 0.76 + 0.04 * sin(t * 1.1)), 0.44, AZURE, w);
+  c += blob(p, vec2(0.04 * aspect, 0.36 + 0.05 * sin(t * 0.7)), 0.42, SKY, w);
+  c += blob(p, vec2((0.4 + 0.04 * cos(t * 1.1)) * aspect, 0.0), 0.38, AZURE, w);
+  c += blob(p, vec2((0.76 + 0.03 * sin(t * 0.8)) * aspect, 0.32 + 0.03 * cos(t)), 0.26, HORIZON, w);
+  c += blob(p, vec2((0.88 + 0.02 * cos(t)) * aspect, 0.6), 0.16, HORIZON, w);
+  c += blob(p, vec2((0.97 + 0.03 * cos(t * 0.8)) * aspect, 0.06), 0.37, SUN, w);
+  c += blob(p, vec2(1.03 * aspect, 0.33 + 0.04 * sin(t * 1.2)), 0.28, CORAL, w);
+  vec3 color = c / max(w, 0.0001);
 
-  // Quieter at the top for the status bar, quieter at the bottom for notifications.
-  color *= mix(0.7, 1.0, smoothstep(0.0, 0.45, uv.y));
-  color *= mix(0.86, 1.0, smoothstep(1.0, 0.82, uv.y));
-  color *= 1.0 - u_unlock * 0.35;
+  // A faint sheen, like light across satin.
+  float f = fbm(p * 2.1 + warp * 2.2 + t);
+  color = mix(color, LIGHT, smoothstep(0.56, 0.92, f) * 0.16);
+
+  // Slightly deeper at the very top so the clock always reads.
+  color *= mix(0.9, 1.0, smoothstep(1.0, 0.72, uv.y));
+  color = mix(color, color * 0.9, u_unlock * 0.4);
 
   gl_FragColor = vec4(color, 1.0);
 }
@@ -109,7 +126,7 @@ function compile(gl: WebGLRenderingContext, type: number, source: string) {
 
 interface WallpaperProps {
   className?: string;
-  /** 0 to 1 as the lock screen slides away; dims the wallpaper. */
+  /** 0 to 1 as the lock screen dissolves; deepens the color a touch. */
   unlockRef?: MutableRefObject<number>;
 }
 
@@ -152,7 +169,7 @@ export default function Wallpaper({ className, unlockRef }: WallpaperProps) {
     let visible = true;
     let running = false;
     // Start somewhere pretty rather than at t = 0.
-    const epoch = performance.now() - 42_000;
+    const epoch = performance.now() - 30_000;
 
     const resize = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);

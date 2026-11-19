@@ -26,26 +26,32 @@ export function prefersReducedMotion() {
   return typeof window !== 'undefined' && window.matchMedia(REDUCED_QUERY).matches;
 }
 
-function formatClock(date: Date, withPeriod: boolean) {
+/**
+ * The visitor's current time, refreshed every few seconds. Null during SSR
+ * and the first client render, so hydration never mismatches.
+ */
+export function useNow(intervalMs = 5_000) {
+  const [now, setNow] = useState<Date | null>(null);
+
+  useEffect(() => {
+    const tick = () => setNow(new Date());
+    tick();
+    const id = window.setInterval(tick, intervalMs);
+    return () => window.clearInterval(id);
+  }, [intervalMs]);
+
+  return now;
+}
+
+/** 9:41, or 9:41 AM with the period. */
+export function formatClock(date: Date, withPeriod = false) {
   const hours = date.getHours() % 12 || 12;
   const minutes = date.getMinutes().toString().padStart(2, '0');
   const period = withPeriod ? (date.getHours() >= 12 ? ' PM' : ' AM') : '';
   return `${hours}:${minutes}${period}`;
 }
 
-/**
- * The visitor's local time, like a phone status bar shows it.
- * Renders an empty string on the server so hydration never mismatches.
- */
-export function useLocalTime({ withPeriod = false }: { withPeriod?: boolean } = {}) {
-  const [time, setTime] = useState('');
-
-  useEffect(() => {
-    const tick = () => setTime(formatClock(new Date(), withPeriod));
-    tick();
-    const id = window.setInterval(tick, 10_000);
-    return () => window.clearInterval(id);
-  }, [withPeriod]);
-
-  return time;
+/** Wednesday, November 19 */
+export function formatLockDate(date: Date) {
+  return date.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
 }

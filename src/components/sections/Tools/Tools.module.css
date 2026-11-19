@@ -1,0 +1,173 @@
+/* A sheet that slides up over the end of the stage */
+.tools {
+  position: relative;
+  z-index: 3;
+  height: 100vh;
+  min-height: 760px;
+  margin-top: -40px;
+  overflow: hidden;
+  border-radius: 40px 40px 0 0;
+  background: var(--paper);
+  box-shadow: 0 -24px 60px -24px rgb(30 40 80 / 0.28);
+}
+
+.tools::before {
+  /* Sheet grabber */
+  content: '';
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  z-index: 3;
+  width: 36px;
+  height: 5px;
+  margin-left: -18px;
+  border-radius: 3px;
+  background: rgb(21 22 26 / 0.14);
+}
+
+/* Copy sits above the pile, so falling tiles pass behind it */
+.head {
+  position: relative;
+  z-index: 3;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: clamp(88px, 14vh, 148px) var(--gutter) 0;
+  pointer-events: none;
+}
+
+.title {
+  color: var(--ink);
+  font-size: clamp(36px, 0.6rem + 3.4vw, 68px);
+}
+
+.groups {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 20px clamp(16px, 2.4vw, 36px);
+  margin: clamp(32px, 5vh, 52px) 0 0;
+}
+
+.group {
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.group dt {
+  color: var(--ink);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.group dd {
+  margin: 6px 0 0;
+  color: var(--ink-2);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.pit {
+  --tile: 74px;
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+}
+
+.pit:not([data-static]) {
+  cursor: grab;
+}
+
+.pit[data-dragging] {
+  cursor: grabbing;
+}
+
+.tiles {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Quiet, monochrome tiles; each one shows its brand when you reach for it */
+.tile {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: var(--tile);
+  height: var(--tile);
+  border-radius: calc(var(--tile) * 0.2237);
+  background: linear-gradient(180deg, #ffffff 0%, #f6f7fa 100%);
+  color: var(--ink);
+  box-shadow:
+    inset 0 0 0 1px rgb(21 22 26 / 0.06),
+    0 1px 1px rgb(21 22 26 / 0.04),
+    0 12px 24px -12px rgb(30 40 80 / 0.24);
+  transform: translate3d(-200px, -200px, 0);
+  opacity: 0;
+  will-change: transform;
+  user-select: none;
+}
+
+.pit[data-running] .tile {
+  opacity: 1;
+}
+
+.glyph {
+  width: 46%;
+  height: 46%;
+  opacity: 0.86;
+  transition:
+    color 0.25s var(--ease-out),
+    opacity 0.25s var(--ease-out);
+}
+
+.tile:hover .glyph {
+  color: var(--brand);
+  opacity: 1;
+}
+
+/* No physics for reduced motion: the tools simply sit in a row */
+.pit[data-static] {
+  top: auto;
+  padding: 0 var(--gutter) 64px;
+}
+
+.pit[data-static] .tiles {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+
+.pit[data-static] .tile {
+  position: static;
+  transform: none;
+  opacity: 1;
+}
+
+@media (max-width: 1000px) {
+  .groups {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .tools {
+    margin-top: -28px;
+    border-radius: 28px 28px 0 0;
+  }
+}
+
+@media (max-width: 600px) {
+  .tools {
+    min-height: 900px;
+  }
+
+  .groups {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .group dd {
+    font-size: 14px;
+  }
+}

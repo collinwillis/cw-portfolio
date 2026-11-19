@@ -1,0 +1,299 @@
+/*
+ * The frame is laid out in its own pixels (390 x 844 as a phone, 1280 x 800
+ * as a browser...) and scaled to fit by the stage, so the app inside can
+ * respond to real widths.
+ */
+.device {
+  --r: 55px;
+  --toolbar: 0px;
+  --bz: 13px;
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 3;
+  width: 390px;
+  height: 844px;
+  opacity: 0;
+  transform-origin: 50% 50%;
+  will-change: transform, width, height;
+}
+
+/* ---------- Phone bezel ---------- */
+.bezel {
+  position: absolute;
+  inset: calc(var(--bz) * -1);
+  border-radius: calc(var(--r) + var(--bz));
+  background: linear-gradient(150deg, #34374f 0%, #0e1022 32%, #171a32 68%, #2f3250 100%);
+  box-shadow:
+    inset 0 0 0 1.5px rgb(255 255 255 / 0.14),
+    inset 0 0 0 4.5px #05060f,
+    0 70px 120px -50px rgb(30 40 80 / 0.45),
+    0 24px 48px -24px rgb(30 40 80 / 0.35);
+}
+
+.button {
+  position: absolute;
+  width: 3px;
+  border-radius: 2px;
+  background: #23263c;
+}
+
+.button[data-side='left'] {
+  left: -3px;
+  top: 190px;
+  height: 64px;
+}
+
+.button[data-side='right'] {
+  right: -3px;
+  top: 250px;
+  height: 96px;
+}
+
+/* ---------- Screen / window ---------- */
+.window {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: var(--r);
+  background: #050714;
+}
+
+.device[data-surface='web'] .window,
+.device[data-surface='desktop'] .window {
+  background: #ffffff;
+  box-shadow:
+    0 0 0 1px rgb(21 22 26 / 0.08),
+    0 2px 4px rgb(21 22 26 / 0.04),
+    0 60px 120px -40px rgb(30 40 80 / 0.42);
+}
+
+.toolbar {
+  position: relative;
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 18px;
+  height: var(--toolbar);
+  padding: 0 16px;
+  overflow: hidden;
+  background: linear-gradient(180deg, #f5f6f9, #eceef3);
+  border-bottom: 1px solid rgb(18 20 43 / 0.08);
+  color: rgb(18 20 43 / 0.55);
+  font-family: var(--font-ui);
+}
+
+.device[data-surface='phone'] .toolbar {
+  border-bottom-color: transparent;
+}
+
+.lights {
+  display: flex;
+  gap: 8px;
+}
+
+.lights i {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #ff5f57;
+  box-shadow: inset 0 0 0 0.5px rgb(0 0 0 / 0.12);
+}
+
+.lights i:nth-child(2) {
+  background: #febc2e;
+}
+
+.lights i:nth-child(3) {
+  background: #28c840;
+}
+
+.arrows {
+  display: flex;
+  gap: 10px;
+}
+
+.arrows [data-dim] {
+  opacity: 0.35;
+}
+
+.url {
+  position: absolute;
+  left: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  width: min(440px, 44%);
+  height: 30px;
+  border-radius: 8px;
+  background: #ffffff;
+  box-shadow: 0 0 0 1px rgb(18 20 43 / 0.08);
+  color: rgb(18 20 43 / 0.72);
+  font-size: 13px;
+  font-weight: 500;
+  transform: translateX(-50%);
+}
+
+.windowTitle {
+  position: absolute;
+  left: 50%;
+  color: rgb(18 20 43 / 0.85);
+  font-size: 13px;
+  font-weight: 600;
+  opacity: 0;
+  transform: translateX(-50%);
+}
+
+.content {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+.appLayer {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  opacity: 0;
+  clip-path: inset(357px 206px 425px 122px round 14px);
+}
+
+.appInner {
+  position: absolute;
+  inset: 0;
+  transform-origin: 153px 388px;
+}
+
+/* ---------- Phone chrome ---------- */
+.status {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 7;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 54px;
+  padding: 4px 28px 0 34px;
+  color: #fff;
+  font-family: var(--font-ui);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.statusTime {
+  width: 60px;
+  text-align: center;
+}
+
+.statusIcons {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.island {
+  position: absolute;
+  top: 11px;
+  left: 50%;
+  z-index: 8;
+  width: 124px;
+  height: 36px;
+  margin-left: -62px;
+  border-radius: 20px;
+  background: #000;
+}
+
+/* ---------- Home screen ---------- */
+.home {
+  position: absolute;
+  inset: 0;
+  /* The same daybreak as the lock screen */
+  background:
+    radial-gradient(46% 22% at 104% 66%, #ff7b5f, transparent 70%),
+    radial-gradient(60% 26% at 96% 98%, #ffc351, transparent 70%),
+    radial-gradient(54% 24% at 78% 70%, #fff1df, transparent 70%),
+    radial-gradient(60% 40% at 0% 52%, #88c6ff, transparent 70%),
+    linear-gradient(180deg, #1b57de 0%, #3588ff 58%, #3a8cff 100%);
+  color: #fff;
+  font-family: var(--font-ui);
+  transform-origin: 153px 388px;
+}
+
+.homeWidget {
+  position: absolute;
+  top: 66px;
+  left: 26px;
+  width: 338px;
+  height: 159.6px;
+}
+
+.homeWidgetScale {
+  width: 360px;
+  height: 170px;
+  transform: scale(0.9389);
+  transform-origin: 0 0;
+}
+
+.grid {
+  position: absolute;
+  top: 252px;
+  left: 27px;
+  right: 27px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  row-gap: 22px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gridItem {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  text-shadow: 0 1px 3px rgb(0 0 0 / 0.25);
+}
+
+.search {
+  position: absolute;
+  left: 50%;
+  bottom: 124px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.18);
+  font-size: 13px;
+  font-weight: 600;
+  transform: translateX(-50%);
+}
+
+.dock {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  height: 92px;
+  padding: 0 10px;
+  border-radius: 36px;
+  background: rgb(255 255 255 / 0.16);
+}
+
+.dockIcon {
+  display: grid;
+  place-items: center;
+  width: 62px;
+  height: 62px;
+  border-radius: 14px;
+}

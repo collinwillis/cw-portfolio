@@ -4,31 +4,41 @@ import type { BrandId } from '@/src/content/site';
 import styles from './Widgets.module.css';
 
 /**
- * Home screen widgets, one per product. They are illustrations of each
- * product's world rendered in real interface type, not screenshots.
+ * Pieces of the work, each in the frame it lives in: home screen widgets for
+ * the mobile products, browser tabs for the web ones, a window for desktop.
+ * They illustrate each product's world in real interface type.
  */
 
-export type WidgetSize = 'small' | 'medium';
+export type PieceKind = 'small' | 'medium' | 'web' | 'window';
 
-export const WIDGET_SIZES: Record<WidgetSize, { w: number; h: number }> = {
-  small: { w: 172, h: 172 },
-  medium: { w: 360, h: 172 },
+export const PIECE_SIZES: Record<PieceKind, { w: number; h: number }> = {
+  small: { w: 170, h: 170 },
+  medium: { w: 360, h: 170 },
+  web: { w: 380, h: 236 },
+  window: { w: 380, h: 236 },
 };
 
-interface ShellProps {
-  size: WidgetSize;
-  tone?: 'light' | 'navy' | 'indigo';
+/* ---------- Frames ---------- */
+
+function Widget({
+  kind,
+  variant = 'light',
+  brand,
+  name,
+  aside,
+  children,
+}: {
+  kind: 'small' | 'medium';
+  variant?: 'light' | 'navy' | 'deep';
   brand: BrandId;
   name: string;
   aside?: ReactNode;
   children: ReactNode;
-}
-
-function Shell({ size, tone = 'light', brand, name, aside, children }: ShellProps) {
+}) {
   return (
-    <div className={styles.widget} data-size={size} data-variant={tone}>
+    <div className={styles.widget} data-kind={kind} data-variant={variant}>
       <div className={styles.header}>
-        <AppIcon id={brand} size={22} />
+        <AppIcon id={brand} size={20} />
         <span className={styles.app}>{name}</span>
         {aside ? <span className={styles.aside}>{aside}</span> : null}
       </div>
@@ -37,10 +47,52 @@ function Shell({ size, tone = 'light', brand, name, aside, children }: ShellProp
   );
 }
 
+function BrowserCard({ address, secure = true, children }: { address: string; secure?: boolean; children: ReactNode }) {
+  return (
+    <div className={styles.browser}>
+      <div className={styles.chrome}>
+        <span className={styles.lights} aria-hidden>
+          <i />
+          <i />
+          <i />
+        </span>
+        <span className={styles.address}>
+          {secure ? (
+            <svg viewBox="0 0 12 14" width="8" height="10" aria-hidden>
+              <rect x="1" y="6" width="10" height="7.5" rx="2" fill="currentColor" />
+              <path d="M3.5 6V4.4a2.5 2.5 0 0 1 5 0V6" fill="none" stroke="currentColor" strokeWidth="1.5" />
+            </svg>
+          ) : null}
+          {address}
+        </span>
+      </div>
+      <div className={styles.page}>{children}</div>
+    </div>
+  );
+}
+
+function WindowCard({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <div className={styles.window}>
+      <div className={styles.titlebar}>
+        <span className={styles.lights} aria-hidden>
+          <i />
+          <i />
+          <i />
+        </span>
+        <span className={styles.windowTitle}>{title}</span>
+      </div>
+      {children}
+    </div>
+  );
+}
+
+/* ---------- Pieces ---------- */
+
 export function HenriWidget() {
   return (
-    <Shell size="medium" brand="henri" name="Henri" aside="now">
-      <p className={styles.greeting}>Welcome home, Maya</p>
+    <Widget kind="medium" brand="henri" name="Henri" aside="now">
+      <p className={styles.greeting}>Welcome home</p>
       <div className={styles.chips}>
         <span className={styles.chip} data-primary>
           <KeyIcon /> Unlock
@@ -55,13 +107,13 @@ export function HenriWidget() {
       <p className={styles.footnote}>
         <CheckIcon /> December rent is paid
       </p>
-    </Shell>
+    </Widget>
   );
 }
 
 export function AmericanWidget() {
   return (
-    <Shell size="medium" tone="navy" brand="american" name="American" aside={<span className={styles.onTime}>On time</span>}>
+    <Widget kind="medium" variant="navy" brand="american" name="American" aside={<span className={styles.onTime}>On time</span>}>
       <div className={styles.route}>
         <span className={styles.code}>DFW</span>
         <span className={styles.path} aria-hidden>
@@ -86,41 +138,14 @@ export function AmericanWidget() {
           Boards <b>9:10</b>
         </span>
       </div>
-    </Shell>
-  );
-}
-
-export function FredWidget() {
-  return (
-    <Shell size="small" brand="fred" name="FRED">
-      <p className={styles.series}>S&amp;P 500</p>
-      <p className={styles.value}>4,783.45</p>
-      <span className={styles.delta}>+2.4%</span>
-      <svg className={styles.spark} viewBox="0 0 140 44" preserveAspectRatio="none" aria-hidden>
-        <defs>
-          <linearGradient id="fred-fill" x1="0" x2="0" y1="0" y2="1">
-            <stop offset="0" stopColor="#1f9d63" stopOpacity="0.28" />
-            <stop offset="1" stopColor="#1f9d63" stopOpacity="0" />
-          </linearGradient>
-        </defs>
-        <path d="M0 34 L14 30 L28 33 L42 24 L56 27 L70 18 L84 21 L98 12 L112 15 L126 6 L140 8 L140 44 L0 44Z" fill="url(#fred-fill)" />
-        <path
-          d="M0 34 L14 30 L28 33 L42 24 L56 27 L70 18 L84 21 L98 12 L112 15 L126 6 L140 8"
-          fill="none"
-          stroke="#1f9d63"
-          strokeWidth="2"
-          strokeLinejoin="round"
-          strokeLinecap="round"
-        />
-      </svg>
-    </Shell>
+    </Widget>
   );
 }
 
 export function TaxActWidget() {
   return (
-    <Shell size="small" tone="indigo" brand="taxact" name="TaxAct">
-      <p className={styles.series}>Federal refund</p>
+    <Widget kind="small" variant="deep" brand="taxact" name="TaxAct">
+      <p className={styles.label}>Federal refund</p>
       <p className={styles.value}>$3,247</p>
       <div className={styles.steps} aria-hidden>
         <span data-done />
@@ -129,68 +154,121 @@ export function TaxActWidget() {
         <span />
       </div>
       <p className={styles.footnote}>Accepted by the IRS</p>
-    </Shell>
+    </Widget>
   );
 }
 
-export function ConsumerWidget() {
+export function FredCard() {
   return (
-    <Shell size="medium" brand="consumer" name="Consumer Direct" aside={<span className={styles.approved}>Pre-approved</span>}>
-      <p className={styles.loan}>$425,000</p>
-      <p className={styles.series}>Home loan, 30-year fixed</p>
+    <BrowserCard address="fred.stlouisfed.org">
+      <div className={styles.seriesRow}>
+        <div>
+          <p className={styles.label}>S&amp;P 500</p>
+          <p className={styles.value}>4,783.45</p>
+        </div>
+        <span className={styles.delta}>+2.4%</span>
+      </div>
+      <svg className={styles.chart} viewBox="0 0 340 92" preserveAspectRatio="none" aria-hidden>
+        <defs>
+          <linearGradient id="fred-area" x1="0" x2="0" y1="0" y2="1">
+            <stop offset="0" stopColor="#2f7bf6" stopOpacity="0.22" />
+            <stop offset="1" stopColor="#2f7bf6" stopOpacity="0" />
+          </linearGradient>
+        </defs>
+        {[23, 46, 69].map((y) => (
+          <line key={y} x1="0" x2="340" y1={y} y2={y} stroke="#11132e" strokeOpacity="0.07" />
+        ))}
+        <path
+          d="M0 70 L24 66 L48 70 L72 58 L96 61 L120 50 L144 54 L168 42 L192 46 L216 35 L240 39 L264 27 L288 31 L312 18 L340 14 L340 92 L0 92Z"
+          fill="url(#fred-area)"
+        />
+        <path
+          d="M0 70 L24 66 L48 70 L72 58 L96 61 L120 50 L144 54 L168 42 L192 46 L216 35 L240 39 L264 27 L288 31 L312 18 L340 14"
+          fill="none"
+          stroke="#2f7bf6"
+          strokeWidth="1.75"
+          strokeLinejoin="round"
+        />
+      </svg>
+      <div className={styles.axis} aria-hidden>
+        <span>Jan</span>
+        <span>Apr</span>
+        <span>Jul</span>
+        <span>Oct</span>
+      </div>
+    </BrowserCard>
+  );
+}
+
+export function ConsumerCard() {
+  return (
+    <BrowserCard address="Loan application">
+      <div className={styles.seriesRow}>
+        <div>
+          <p className={styles.label}>Your home loan</p>
+          <p className={styles.value}>$425,000</p>
+        </div>
+        <span className={styles.approved}>Pre-approved</span>
+      </div>
+      <p className={styles.stepLabel}>Step 3 of 4: Documents</p>
+      <div className={styles.progress} aria-hidden>
+        <span style={{ width: '72%' }} />
+      </div>
       <div className={styles.terms}>
         <span>
-          <b>6.25%</b>rate
+          <b>6.25%</b>Rate
         </span>
         <span>
-          <b>$2,616</b>monthly
+          <b>30 years</b>Term
         </span>
         <span>
-          <b>Dec 15</b>closing
+          <b>$2,616</b>Monthly
         </span>
       </div>
-    </Shell>
+    </BrowserCard>
   );
 }
 
-export function BilfingerWidget() {
-  const pct = 87;
+export function BilfingerWindow() {
+  const rows = [
+    { id: 'WO-1187', task: 'Pump inspection', status: 'In progress', tone: 'active' },
+    { id: 'WO-1186', task: 'Valve replacement', status: 'Scheduled', tone: 'idle' },
+    { id: 'WO-1185', task: 'Heat exchanger clean', status: 'Done', tone: 'done' },
+    { id: 'WO-1184', task: 'Scaffold permit', status: 'Done', tone: 'done' },
+  ];
   return (
-    <Shell size="small" brand="bilfinger" name="Bilfinger">
-      <div className={styles.ringRow}>
-        <svg className={styles.ring} viewBox="0 0 44 44" aria-hidden>
-          <circle cx="22" cy="22" r="18" stroke="#e7eaf3" strokeWidth="6" fill="none" />
-          <circle
-            cx="22"
-            cy="22"
-            r="18"
-            stroke="#1b8fd6"
-            strokeWidth="6"
-            fill="none"
-            strokeLinecap="round"
-            strokeDasharray={`${(pct / 100) * 113.1} 113.1`}
-            transform="rotate(-90 22 22)"
-          />
-        </svg>
-        <span className={styles.ringValue}>{pct}%</span>
+    <WindowCard title="Work orders">
+      <div className={styles.toolbar}>
+        <AppIcon id="bilfinger" size={16} />
+        <span className={styles.toolbarTitle}>Unit 4 turnaround</span>
+        <span className={styles.toolbarMeta}>87% complete</span>
       </div>
-      <p className={styles.series}>Refinery turnaround</p>
-      <p className={styles.footnote}>12 days left</p>
-    </Shell>
+      <ul className={styles.table}>
+        {rows.map((row) => (
+          <li key={row.id}>
+            <span className={styles.mono}>{row.id}</span>
+            <span className={styles.task}>{row.task}</span>
+            <span className={styles.status} data-tone={row.tone}>
+              {row.status}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </WindowCard>
   );
 }
 
-export const COLLAGE: { id: BrandId; size: WidgetSize; Component: () => ReactNode }[] = [
-  { id: 'american', size: 'medium', Component: AmericanWidget },
-  { id: 'fred', size: 'small', Component: FredWidget },
-  { id: 'henri', size: 'medium', Component: HenriWidget },
-  { id: 'bilfinger', size: 'small', Component: BilfingerWidget },
-  { id: 'consumer', size: 'medium', Component: ConsumerWidget },
-  { id: 'taxact', size: 'small', Component: TaxActWidget },
+export const COLLAGE: { id: BrandId; kind: PieceKind; Component: () => ReactNode }[] = [
+  { id: 'american', kind: 'medium', Component: AmericanWidget },
+  { id: 'fred', kind: 'web', Component: FredCard },
+  { id: 'henri', kind: 'medium', Component: HenriWidget },
+  { id: 'bilfinger', kind: 'window', Component: BilfingerWindow },
+  { id: 'consumer', kind: 'web', Component: ConsumerCard },
+  { id: 'taxact', kind: 'small', Component: TaxActWidget },
 ];
 
-export function widgetBoxStyle(size: WidgetSize): CSSProperties {
-  const { w, h } = WIDGET_SIZES[size];
+export function pieceBoxStyle(kind: PieceKind): CSSProperties {
+  const { w, h } = PIECE_SIZES[kind];
   return { '--w': w, '--h': h } as CSSProperties;
 }
 

@@ -6,7 +6,11 @@
 export const profile = {
   name: 'Collin Willis',
   firstName: 'Collin',
-  roleLine: 'Senior mobile engineer at Henri',
+  title: 'Full-stack engineer',
+  initials: 'CW',
+  // TODO: drop a square headshot in /public/images and point to it, e.g. '/images/collin.jpg'.
+  // Until then the lock screen shows your initials, like a Mac account without a photo.
+  avatar: '',
   // TODO: add the address you want people to reach you at.
   email: '',
   // TODO: add full URLs, e.g. https://www.linkedin.com/in/your-handle
@@ -14,7 +18,7 @@ export const profile = {
   github: '',
 };
 
-export type BrandId = 'henri' | 'american' | 'fred' | 'taxact' | 'consumer' | 'bilfinger' | 'fivepack';
+export type BrandId = 'henri' | 'american' | 'fred' | 'taxact' | 'consumer' | 'bilfinger';
 
 export interface Brand {
   id: BrandId;
@@ -59,68 +63,68 @@ export const brands: Record<BrandId, Brand> = {
     logo: '/images/companies/png/bilfinger.png',
     tile: '#ffffff',
   },
-  fivepack: { id: 'fivepack', name: 'Five Pack Creative', label: 'Five Pack', tile: '#0d1030' },
 };
 
-/** Lock screen notifications. They show the kind of moments these products own. */
+/** Lock screen notifications: ordinary moments from products in the work. */
 export const notifications = [
   {
     brand: 'henri' as const,
     title: 'Rent received',
-    body: "You're all set for December. Thanks, Maya.",
+    body: 'Your December payment went through.',
     time: 'now',
   },
   {
     brand: 'american' as const,
-    title: 'Your flight is boarding',
-    body: 'AA 2847 to Los Angeles is now boarding at gate C17.',
+    title: 'Now boarding',
+    body: 'AA 2847 to Los Angeles is boarding.',
     time: '4m ago',
   },
   {
     brand: 'taxact' as const,
     title: 'Return accepted',
-    body: 'The IRS accepted your federal return. Your refund is on the way.',
+    body: 'The IRS accepted your federal return.',
     time: '1h ago',
   },
 ];
 
 export const stage = {
-  title: 'Software for millions',
-  caption: 'A few of the products I’ve helped build.',
-  processIntro: 'How a feature gets from a sketch to your home screen.',
-  steps: [
+  title: ['Software for phones,', 'browsers and desktops.'],
+  caption: 'Some of the products I’ve helped build.',
+  surfaces: [
     {
-      title: 'Design',
-      body: 'I work alongside design from the first sketch: spacing, states, motion, and the empty and error screens nobody remembers to draw.',
+      id: 'phone',
+      label: 'Phones',
+      body: 'React Native and Flutter apps that feel at home on iOS and Android, down to the gestures and haptics.',
     },
     {
-      title: 'Build',
-      body: 'Then I build it in React Native or Flutter, typed end to end and tested on real devices, including the five-year-old Android.',
+      id: 'browser',
+      label: 'Browsers',
+      body: 'Web apps in React, Next.js and TypeScript that hold up from a phone screen to a 32‑inch monitor.',
     },
     {
-      title: 'Ship',
-      body: 'Then I ship it: CI, store review, staged rollouts, and a close eye on crash reports for the week after launch.',
+      id: 'desktop',
+      label: 'Desktops',
+      body: 'Keyboard-first desktop software for people who keep it open all day.',
     },
   ],
 };
 
-export const about = {
-  facts: [
-    { label: 'Now', value: 'Senior mobile engineer, Henri' },
-    { label: 'Before', value: 'Five Pack Creative' },
-    { label: 'Builds with', value: 'React Native, Flutter, TypeScript, Dart' },
+export const tools = {
+  title: 'Tools I use',
+  groups: [
+    { label: 'Mobile', items: ['React Native', 'Flutter', 'Dart'] },
+    {
+      label: 'Web',
+      items: ['TypeScript', 'React', 'Next.js', 'Angular', 'Svelte', 'Redux', 'Tailwind CSS', 'HTML and CSS'],
+    },
+    { label: 'Desktop and server', items: ['C#', '.NET', 'Java', 'Spring Boot', 'Node.js', 'Express', 'Python'] },
+    { label: 'Data', items: ['PostgreSQL', 'MySQL', 'MongoDB', 'Supabase', 'Firebase'] },
+    { label: 'Workflow', items: ['Git', 'Docker', 'Figma', 'Adobe Creative Cloud', 'npm', 'Yarn', 'Bun'] },
   ],
-};
-
-export const toolbox = {
-  title: 'Tools I reach for',
-  body: 'Frameworks, languages and platforms I know inside and out. Go ahead, throw them around.',
 };
 
 export const contact = {
-  title: 'Have an app in mind?',
-  body: 'Whether it’s an early idea or an app that needs a steady hand, I’d like to hear about it.',
-  greeting: 'Hey, I’m Collin.',
-  prompt: 'Tell me what you’re building and I’ll get back to you.',
-  subject: 'Hello from your portfolio',
+  title: 'Working on something?',
+  message: 'Hi, I’m Collin. Tell me what you’re building and I’ll get back to you.',
+  subject: 'Hello from your site',
 };

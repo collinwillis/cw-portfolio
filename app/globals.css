@@ -1,20 +1,25 @@
 @import 'tailwindcss';
 
 /* ------------------------------------------------------------------
-   Tokens
-   One brand color (ultramarine) owns the site. Client colors only ever
+   Tokens: daybreak
+   A clear azure sky meeting warm sunlight. Blue and its complement,
+   coral-gold, carry the color; paper and ink carry the reading.
+   Azure is the one color you can act on. Client colors only ever
    appear inside their own product UI.
    ------------------------------------------------------------------ */
 :root {
-  --ultramarine: #2b3af2;
-  --ultramarine-deep: #1b25b8;
-  --abyss: #070b3d;
-  --ink: #0d1030;
-  --ink-2: rgb(13 16 48 / 0.62);
-  --ink-3: rgb(13 16 48 / 0.38);
-  --paper: #f2f3f8;
-  --paper-2: #e6e8f2;
-  --haze: #b9c2ff;
+  --azure: #2f7bf6;
+  --azure-deep: #1d5ad8;
+  --azure-soft: #e7f0ff;
+  --sky: #8ec6ff;
+  --sun: #ffc24b;
+  --coral: #ff7a59;
+  --ink: #15161a;
+  --ink-2: rgb(21 22 26 / 0.62);
+  --ink-3: rgb(21 22 26 / 0.4);
+  --line: rgb(21 22 26 / 0.1);
+  --paper: #f6f5f2;
+  --paper-2: #eceae4;
   --white: #ffffff;
 
   /* Collin's voice */
@@ -23,20 +28,20 @@
   --font-ui: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', 'Segoe UI', Roboto,
     'Helvetica Neue', Arial, sans-serif;
 
-  --gutter: clamp(16px, 4vw, 56px);
+  --gutter: clamp(20px, 4vw, 64px);
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-  --ease-spring: cubic-bezier(0.32, 1.5, 0.6, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-spring: cubic-bezier(0.32, 1.4, 0.6, 1);
 
   /* Type scale (perfect fourth from 17px) */
   --text-sm: 14px;
   --text-base: 17px;
-  --text-lg: 22px;
-  --text-statement: clamp(28px, 1.2rem + 2.4vw, 56px);
-  --text-display: clamp(48px, 1rem + 7vw, 132px);
+  --text-lg: 21px;
+  --text-display: clamp(40px, 1rem + 4.4vw, 88px);
 }
 
 @theme inline {
-  --color-ultramarine: var(--ultramarine);
+  --color-azure: var(--azure);
   --color-ink: var(--ink);
   --color-paper: var(--paper);
   --font-sans: var(--font-voice);
@@ -46,7 +51,8 @@
    Base
    ------------------------------------------------------------------ */
 html {
-  background: var(--paper);
+  /* Overscroll at either end shows the sky the page opens and closes on */
+  background: #2a6ae6;
   color: var(--ink);
   -webkit-text-size-adjust: 100%;
 }
@@ -77,22 +83,19 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
+  font-kerning: normal;
   overflow-x: clip;
 }
 
 ::selection {
-  background: var(--ultramarine);
+  background: var(--azure);
   color: var(--white);
 }
 
 :focus-visible {
-  outline: 2px solid var(--ultramarine);
+  outline: 2px solid var(--azure);
   outline-offset: 3px;
   border-radius: 8px;
-}
-
-[data-tone='dark'] :focus-visible {
-  outline-color: var(--white);
 }
 
 a {
@@ -111,13 +114,14 @@ a {
   border: 0;
 }
 
-/* Shared display face: wide, heavy and tight, the way a lock screen clock reads */
+/* Headline style: confident, never loud */
 .display {
   font-family: var(--font-voice);
-  font-stretch: 112%;
-  font-weight: 700;
-  letter-spacing: -0.035em;
-  line-height: 0.92;
+  font-stretch: 104%;
+  font-weight: 600;
+  letter-spacing: -0.034em;
+  line-height: 0.98;
+  text-wrap: balance;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -45,7 +45,7 @@ export default function NotificationStack({ className }: { className?: string })
       <ul className={styles.list} aria-label="Notifications">
         {notifications.map((n, i) => (
           <li key={n.title} className={styles.item} style={{ '--i': i } as CSSProperties}>
-            <AppIcon id={n.brand} size={38} />
+            <AppIcon id={n.brand} size={34} />
             <div className={styles.text}>
               <p className={styles.row}>
                 <b>{n.title}</b>

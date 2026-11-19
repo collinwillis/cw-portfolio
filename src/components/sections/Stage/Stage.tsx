@@ -4,15 +4,15 @@ import { useRef } from 'react';
 import { gsap } from '@/src/lib/gsap';
 import { useIsoLayoutEffect, usePrefersReducedMotion } from '@/src/lib/hooks';
 import { brands, stage } from '@/src/content/site';
-import Artifacts from './Artifacts';
-import PhoneUI from './PhoneUI';
+import Device from './device/Device';
 import { buildStageTimeline } from './timeline';
-import { COLLAGE, widgetBoxStyle } from './widgets/Widgets';
+import { COLLAGE, pieceBoxStyle } from './widgets/Widgets';
 import styles from './Stage.module.css';
 
 /**
- * The centerpiece: client widgets fly onto a home screen, the screen shrinks
- * into a phone, and one feature goes from design to the store.
+ * The work, then the craft: pieces of real products fly onto a home screen,
+ * the screen becomes a phone, and one small app is followed from the phone
+ * to a browser to a desktop window.
  */
 export default function Stage() {
   const root = useRef<HTMLElement>(null);
@@ -33,67 +33,61 @@ export default function Stage() {
 
   return (
     <section ref={root} className={styles.stage} aria-labelledby="stage-title">
-      {/* Scroll anchors and status bar tone ranges, in units of the track */}
       <span id="work" className={styles.marker} style={{ top: '240vh' }} />
-      <span id="process" className={styles.marker} style={{ top: '402vh' }} />
-      <span className={styles.marker} data-tone="light" style={{ top: '100vh', height: '190vh' }} />
-      <span className={styles.marker} data-tone="dark" style={{ top: '290vh', bottom: 0 }} />
 
       <div className={styles.viewport} data-viewport>
-        <div className={styles.copy}>
-          <p className={styles.intro} data-intro>
-            {stage.processIntro}
-          </p>
-          <ol className={styles.stepList}>
-            {stage.steps.map((step, i) => (
-              <li key={step.title} className={styles.stepLabel} data-step-label>
-                <span className={styles.stepNumber}>{String(i + 1).padStart(2, '0')}</span>
-                {step.title}
+        <div className={styles.glow} data-glow aria-hidden />
+
+        <div className={styles.captions}>
+          <ul className={styles.labels}>
+            {stage.surfaces.map((surface) => (
+              <li key={surface.id} className={styles.label} data-surface-label>
+                {surface.label}
               </li>
             ))}
-          </ol>
-          <div className={styles.stepBodies}>
-            {stage.steps.map((step) => (
-              <p key={step.title} className={styles.stepBody} data-step-body>
-                {step.body}
+          </ul>
+          <div className={styles.bodies}>
+            {stage.surfaces.map((surface) => (
+              <p key={surface.id} className={styles.body} data-surface-body>
+                {surface.body}
               </p>
             ))}
           </div>
         </div>
 
-        <div className={styles.artifacts}>
-          <Artifacts />
+        <div className={styles.ruler} data-ruler aria-hidden>
+          <span className={styles.rulerLine} />
+          <span className={styles.rulerLabel}>
+            <span data-ruler-size>390 × 844</span>
+            <b data-ruler-bp>sm</b>
+          </span>
         </div>
-
-        <div className={styles.bezel} data-bezel aria-hidden />
 
         <div className={styles.screen} data-screen>
           <div className={styles.title}>
             <h2 id="stage-title" className={`display ${styles.titleText}`} data-title-text>
-              Software for
+              {stage.title[0]}
               <br />
-              millions
+              {stage.title[1]}
             </h2>
             <p className={styles.caption} data-caption>
               {stage.caption}
             </p>
           </div>
 
-          <ul className={styles.widgets} aria-label="Products I’ve helped build">
-            {COLLAGE.map(({ id, size, Component }) => (
-              <li key={id} className={styles.widget} data-widget data-id={id} style={widgetBoxStyle(size)}>
+          <ul className={styles.pieces} aria-label="Products I’ve helped build">
+            {COLLAGE.map(({ id, kind, Component }) => (
+              <li key={id} className={styles.piece} data-piece data-id={id} style={pieceBoxStyle(kind)}>
                 <span className="visually-hidden">{brands[id].name}</span>
-                <div className={styles.widgetScale} aria-hidden>
+                <div className={styles.pieceScale} aria-hidden>
                   <Component />
                 </div>
               </li>
             ))}
           </ul>
-
-          <div className={styles.phoneMount} data-phone>
-            <PhoneUI />
-          </div>
         </div>
+
+        <Device />
       </div>
     </section>
   );

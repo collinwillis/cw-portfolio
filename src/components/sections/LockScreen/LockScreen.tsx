@@ -3,21 +3,25 @@
 import { useLenis } from 'lenis/react';
 import { useRef } from 'react';
 import { gsap } from '@/src/lib/gsap';
-import { useIsoLayoutEffect, usePrefersReducedMotion } from '@/src/lib/hooks';
+import { formatClock, formatLockDate, useIsoLayoutEffect, useNow, usePrefersReducedMotion } from '@/src/lib/hooks';
 import { profile } from '@/src/content/site';
 import NotificationStack from './NotificationStack';
 import Wallpaper from './Wallpaper';
 import styles from './LockScreen.module.css';
 
 /**
- * The page opens on a lock screen: Collin's name where the clock would be.
- * Scrolling unlocks it; the sheet lifts away to reveal the home screen.
+ * The page opens on a Mac lock screen: the visitor's own date and time, a few
+ * notifications from the work, and the account at the bottom. Scrolling
+ * unlocks it the way a Mac does: the lock screen dissolves into what's behind.
  */
 export default function LockScreen() {
   const root = useRef<HTMLElement>(null);
   const unlock = useRef(0);
   const lenis = useLenis();
+  const now = useNow();
   const reducedMotion = usePrefersReducedMotion();
+
+  const open = () => lenis?.scrollTo('#work', { duration: 2.6, easing: (t) => 1 - Math.pow(1 - t, 4) });
 
   useIsoLayoutEffect(() => {
     const el = root.current;
@@ -30,86 +34,71 @@ export default function LockScreen() {
           start: 'top top',
           end: 'bottom top',
           scrub: true,
+          invalidateOnRefresh: true,
           onUpdate: (self) => {
             unlock.current = self.progress;
           },
         },
       });
 
-      tl.to('[data-shackle]', { y: -4, rotation: -22, transformOrigin: '100% 100%', duration: 0.08, ease: 'power2.out' }, 0)
-        .to('[data-lock]', { opacity: 0, y: -10, duration: 0.1 }, 0.14)
-        .to('[data-hint]', { opacity: 0, duration: 0.08 }, 0)
+      // Hold the lock screen in place while it dissolves.
+      tl.fromTo(el, { y: 0 }, { y: () => window.innerHeight, duration: 1 }, 0)
         .to(
-          '[data-face]',
-          {
-            y: () => -window.innerHeight * (reducedMotion ? 0 : 0.14),
-            scale: reducedMotion ? 1 : 0.95,
-            opacity: 0,
-            duration: 0.62,
-            ease: 'power1.in',
-          },
+          '[data-clock]',
+          { y: reducedMotion ? 0 : -32, opacity: 0, filter: 'blur(6px)', duration: 0.42, ease: 'power1.in' },
           0
         )
-        .to(
-          '[data-stack]',
-          { y: () => -window.innerHeight * (reducedMotion ? 0 : 0.32), opacity: 0, duration: 0.5, ease: 'power1.in' },
-          0
-        )
-        .to(
-          el,
-          {
-            borderBottomLeftRadius: 44,
-            borderBottomRightRadius: 44,
-            scale: reducedMotion ? 1 : 0.94,
-            duration: 1,
-          },
-          0
-        );
+        .to('[data-account]', { y: reducedMotion ? 0 : 20, opacity: 0, duration: 0.32, ease: 'power1.in' }, 0)
+        .to('[data-banners]', { x: reducedMotion ? 0 : 48, opacity: 0, duration: 0.28, ease: 'power1.in' }, 0)
+        .to('[data-wallpaper]', { scale: reducedMotion ? 1 : 1.07, duration: 1 }, 0)
+        .to(el, { autoAlpha: 0, duration: 0.55, ease: 'power1.inOut' }, 0.42);
     }, el);
     return () => ctx.revert();
   }, [reducedMotion]);
 
   return (
-    <section ref={root} id="top" className={styles.lock} data-tone="dark" aria-label="Introduction">
-      <Wallpaper className={styles.wallpaper} unlockRef={unlock} />
-      <div className={styles.grain} aria-hidden />
-
-      <div className={styles.face}>
-        <span className={styles.lockWrap} data-lock>
-          <svg className={styles.lockGlyph} viewBox="0 0 24 30" width="20" height="25" aria-hidden>
-            <path
-              data-shackle
-              d="M6.5 13V9a5.5 5.5 0 0 1 11 0v4"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.6"
-              strokeLinecap="round"
-            />
-            <rect x="3" y="12.5" width="18" height="15" rx="4.5" fill="currentColor" />
-          </svg>
-        </span>
-        <div data-face className={styles.faceInner}>
-          <p className={styles.role}>{profile.roleLine}</p>
-          <h1 className={styles.name}>
-            <span>Collin</span>
-            <span>Willis</span>
-          </h1>
-        </div>
+    <section ref={root} id="top" className={styles.lock} aria-labelledby="intro">
+      <div className={styles.wallpaper} data-wallpaper>
+        <Wallpaper className={styles.canvas} unlockRef={unlock} />
+        <div className={styles.grain} aria-hidden />
       </div>
 
-      <div className={styles.stackRow} data-stack>
+      <div className={styles.clockBlock} data-clock aria-hidden>
+        <p className={styles.date} data-ready={now ? '' : undefined}>
+          {now ? formatLockDate(now) : ' '}
+        </p>
+        <p className={styles.clock} data-ready={now ? '' : undefined}>
+          {now ? formatClock(now) : ' '}
+        </p>
+      </div>
+
+      <div className={styles.banners} data-banners>
         <NotificationStack />
       </div>
 
-      <button
-        type="button"
-        className={styles.hint}
-        data-hint
-        onClick={() => lenis?.scrollTo('#work', { duration: 2.4 })}
-      >
-        <span className={styles.hintText}>Scroll to unlock</span>
-        <span className={styles.homeBar} aria-hidden />
-      </button>
+      <div className={styles.account} data-account>
+        {profile.avatar ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img className={styles.avatar} src={profile.avatar} alt="" width={76} height={76} />
+        ) : (
+          <span className={styles.avatar} aria-hidden>
+            {profile.initials}
+          </span>
+        )}
+        <h1 id="intro" className={styles.identity}>
+          <span className={styles.name}>{profile.name}</span>
+          <span className="visually-hidden">, </span>
+          <span className={styles.role}>{profile.title}</span>
+        </h1>
+        <button type="button" className={styles.field} onClick={open}>
+          Scroll to unlock
+          <span className={styles.go} aria-hidden>
+            <svg viewBox="0 0 16 16" width="12" height="12">
+              <path d="M3.5 8h9M8.5 4l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </span>
+        </button>
+      </div>
     </section>
   );
 }

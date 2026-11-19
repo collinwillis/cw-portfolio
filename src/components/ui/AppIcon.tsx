@@ -2,7 +2,7 @@ import type { CSSProperties } from 'react';
 import { brands, type BrandId } from '@/src/content/site';
 import styles from './AppIcon.module.css';
 
-export type IconId = BrandId | 'yours';
+export type IconId = BrandId | 'today';
 
 interface AppIconProps {
   id: IconId;
@@ -18,8 +18,8 @@ const FULL_BLEED: Partial<Record<IconId, boolean>> = { fred: true };
 const LOGO_SCALE: Partial<Record<IconId, number>> = { taxact: 0.9, american: 0.66, consumer: 0.68, bilfinger: 0.7 };
 
 export default function AppIcon({ id, size = 40, className, label }: AppIconProps) {
-  const brand = id === 'yours' ? null : brands[id];
-  const tile = brand?.tile ?? 'var(--ultramarine)';
+  const brand = id === 'today' ? null : brands[id];
+  const tile = brand?.tile ?? 'linear-gradient(160deg, #4b95ff, #1d5ad8)';
   const style = {
     '--s': `${size}px`,
     '--tile': tile,
@@ -63,19 +63,11 @@ function Glyph({ id }: { id: IconId }) {
       </svg>
     );
   }
-  if (id === 'fivepack') {
-    return (
-      <svg viewBox="0 0 24 24" className={styles.glyph} aria-hidden>
-        <text x="12" y="17.5" textAnchor="middle" fontSize="16" fontWeight="800" fill="currentColor" fontFamily="var(--font-ui)">
-          5
-        </text>
-      </svg>
-    );
-  }
-  // "Yours": the next app on the home screen.
+  // Today: the example app the stage walks across phone, browser and desktop.
   return (
     <svg viewBox="0 0 24 24" className={styles.glyph} fill="none" aria-hidden>
-      <path d="M12 5.5v13M5.5 12h13" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
+      <circle cx="12" cy="12" r="8.2" stroke="currentColor" strokeWidth="2" />
+      <path d="m8.4 12.2 2.4 2.4 4.8-5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }

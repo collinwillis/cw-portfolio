@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { Mona_Sans } from 'next/font/google';
 import SmoothScroll from '@/src/components/SmoothScroll';
-import StatusBar from '@/src/components/StatusBar/StatusBar';
+import Island from '@/src/components/Island/Island';
 import './globals.css';
 
 const mona = Mona_Sans({
@@ -11,21 +11,17 @@ const mona = Mona_Sans({
   display: 'swap',
 });
 
-const description =
-  'Senior mobile engineer at Henri. Software for American Airlines, the Federal Reserve Bank of St. Louis, TaxAct, Consumer Direct and Bilfinger Westcon.';
+const title = 'Collin Willis';
+const description = 'Full-stack engineer building software for phones, browsers and desktops.';
 
 export const metadata: Metadata = {
-  title: 'Collin Willis, senior mobile engineer',
+  title,
   description,
-  openGraph: {
-    title: 'Collin Willis, senior mobile engineer',
-    description,
-    type: 'website',
-  },
+  openGraph: { title, description, type: 'website' },
 };
 
 export const viewport: Viewport = {
-  themeColor: '#2b3af2',
+  themeColor: '#2a6ae6',
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
@@ -36,7 +32,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html lang="en" className={mona.variable}>
       <body>
         <SmoothScroll>
-          <StatusBar />
+          <Island />
           {children}
         </SmoothScroll>
       </body>
