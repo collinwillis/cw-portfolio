@@ -1,48 +1,131 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 
-/* Lenis smooth scrolling styles */
-.lenis.lenis-smooth {
-  scroll-behavior: auto;
+/* ------------------------------------------------------------------
+   Tokens
+   One brand color (ultramarine) owns the site. Client colors only ever
+   appear inside their own product UI.
+   ------------------------------------------------------------------ */
+:root {
+  --ultramarine: #2b3af2;
+  --ultramarine-deep: #1b25b8;
+  --abyss: #070b3d;
+  --ink: #0d1030;
+  --ink-2: rgb(13 16 48 / 0.62);
+  --ink-3: rgb(13 16 48 / 0.38);
+  --paper: #f2f3f8;
+  --paper-2: #e6e8f2;
+  --haze: #b9c2ff;
+  --white: #ffffff;
+
+  /* Collin's voice */
+  --font-voice: var(--font-mona), ui-sans-serif, system-ui, sans-serif;
+  /* Product UI: the visitor's own platform font, like a real app */
+  --font-ui: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', 'Segoe UI', Roboto,
+    'Helvetica Neue', Arial, sans-serif;
+
+  --gutter: clamp(16px, 4vw, 56px);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.32, 1.5, 0.6, 1);
+
+  /* Type scale (perfect fourth from 17px) */
+  --text-sm: 14px;
+  --text-base: 17px;
+  --text-lg: 22px;
+  --text-statement: clamp(28px, 1.2rem + 2.4vw, 56px);
+  --text-display: clamp(48px, 1rem + 7vw, 132px);
 }
 
-.lenis {
+@theme inline {
+  --color-ultramarine: var(--ultramarine);
+  --color-ink: var(--ink);
+  --color-paper: var(--paper);
+  --font-sans: var(--font-voice);
+}
+
+/* ------------------------------------------------------------------
+   Base
+   ------------------------------------------------------------------ */
+html {
+  background: var(--paper);
+  color: var(--ink);
+  -webkit-text-size-adjust: 100%;
+}
+
+html.lenis,
+html.lenis body {
   height: auto;
 }
 
-.lenis.lenis-stopped {
-  overflow: hidden;
-  padding-right: var(--sbw, 0);
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
 }
 
 .lenis.lenis-smooth [data-lenis-prevent] {
   overscroll-behavior: contain;
 }
 
-.lenis.lenis-scrolling iframe {
-  pointer-events: none;
-}
-
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+.lenis.lenis-stopped {
+  overflow: hidden;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--paper);
+  font-family: var(--font-voice);
+  font-size: var(--text-base);
+  line-height: 1.55;
+  font-weight: 420;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  overflow-x: clip;
+}
+
+::selection {
+  background: var(--ultramarine);
+  color: var(--white);
+}
+
+:focus-visible {
+  outline: 2px solid var(--ultramarine);
+  outline-offset: 3px;
+  border-radius: 8px;
+}
+
+[data-tone='dark'] :focus-visible {
+  outline-color: var(--white);
+}
+
+a {
+  color: inherit;
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Shared display face: wide, heavy and tight, the way a lock screen clock reads */
+.display {
+  font-family: var(--font-voice);
+  font-stretch: 112%;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 0.92;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

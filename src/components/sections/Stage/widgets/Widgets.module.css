@@ -1,0 +1,287 @@
+/* Widgets are drawn at iOS point sizes and scaled by their container. */
+.widget {
+  --fg: #11132e;
+  --fg-2: rgb(17 19 46 / 0.56);
+  --line: rgb(17 19 46 / 0.08);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  padding: 15px 16px 14px;
+  border-radius: 26px;
+  background: #ffffff;
+  color: var(--fg);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  overflow: hidden;
+  box-shadow:
+    0 0 0 0.5px rgb(13 16 48 / 0.06),
+    0 1px 2px rgb(13 16 48 / 0.06),
+    0 12px 28px -8px rgb(13 16 48 / 0.18),
+    0 32px 64px -24px rgb(27 37 184 / 0.22);
+}
+
+.widget[data-variant='navy'] {
+  --fg: #ffffff;
+  --fg-2: rgb(255 255 255 / 0.62);
+  --line: rgb(255 255 255 / 0.16);
+  background:
+    radial-gradient(120% 140% at 100% 0%, #1d4b8f 0%, transparent 55%),
+    linear-gradient(160deg, #0d2650 0%, #081a37 100%);
+}
+
+.widget[data-variant='indigo'] {
+  --fg: #ffffff;
+  --fg-2: rgb(255 255 255 / 0.66);
+  --line: rgb(255 255 255 / 0.18);
+  background:
+    radial-gradient(130% 120% at 0% 0%, #4a43c9 0%, transparent 60%),
+    linear-gradient(170deg, #2c2777 0%, #1c1850 100%);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 10px;
+}
+
+.app {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--fg);
+}
+
+.aside {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--fg-2);
+}
+
+.glyph {
+  width: 13px;
+  height: 13px;
+  flex-shrink: 0;
+}
+
+/* Henri */
+.greeting {
+  font-size: 19px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  margin-bottom: 10px;
+}
+
+.chips {
+  display: flex;
+  gap: 6px;
+  margin-bottom: auto;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 30px;
+  padding: 0 11px;
+  border-radius: 999px;
+  background: #eef7f6;
+  color: #11806f;
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.chip[data-primary] {
+  background: #1fb5a4;
+  color: #ffffff;
+}
+
+.footnote {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--fg-2);
+  margin-top: auto;
+}
+
+/* American */
+.onTime {
+  display: inline-block;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgb(52 211 153 / 0.18);
+  color: #6ee7b7;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.route {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.code {
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+.path {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--fg-2);
+}
+
+.dash {
+  flex: 1;
+  height: 0;
+  border-top: 1.5px dashed var(--line);
+}
+
+.plane {
+  width: 18px;
+  height: 18px;
+  color: #ffffff;
+}
+
+.times {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 5px;
+  font-size: 12px;
+  color: var(--fg-2);
+}
+
+.meta {
+  display: flex;
+  justify-content: space-between;
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+  color: var(--fg-2);
+}
+
+.meta b {
+  color: var(--fg);
+  font-weight: 650;
+}
+
+/* FRED & TaxAct */
+.series {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--fg-2);
+}
+
+.value {
+  font-size: 25px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.1;
+  margin-top: 2px;
+}
+
+.delta {
+  align-self: flex-start;
+  margin-top: 5px;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: #e4f5ec;
+  color: #157a4b;
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.spark {
+  margin: auto -16px -14px;
+  width: calc(100% + 32px);
+  height: 44px;
+}
+
+.steps {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  margin-top: 14px;
+}
+
+.steps span {
+  height: 5px;
+  border-radius: 3px;
+  background: rgb(255 255 255 / 0.22);
+}
+
+.steps span[data-done] {
+  background: #8ef0c4;
+}
+
+/* Consumer Direct */
+.approved {
+  display: inline-block;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: #e7f6ee;
+  color: #157a4b;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.loan {
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.05;
+}
+
+.terms {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+
+.terms span {
+  display: flex;
+  flex-direction: column;
+  font-size: 11px;
+  color: var(--fg-2);
+}
+
+.terms b {
+  font-size: 15px;
+  font-weight: 650;
+  color: var(--fg);
+}
+
+/* Bilfinger */
+.ringRow {
+  position: relative;
+  width: 64px;
+  height: 64px;
+  margin: 0 0 8px;
+}
+
+.ring {
+  width: 100%;
+  height: 100%;
+}
+
+.ringValue {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 15px;
+  font-weight: 700;
+}
