@@ -543,7 +543,6 @@ export function buildStageTimeline(root: HTMLElement, { reducedMotion, untracked
   const titleText = one('[data-title-text]');
   const caption = one('[data-caption]');
   const labels = all('[data-surface-label]');
-  const bodies = all('[data-surface-body]');
   const glow = one('[data-glow]');
   const menubar = one('[data-menubar]');
   const keycap = one('[data-keycap]');
@@ -1092,7 +1091,6 @@ export function buildStageTimeline(root: HTMLElement, { reducedMotion, untracked
   gsap.set(titleText, { opacity: 0, y: reducedMotion ? 0 : 10 });
   gsap.set(caption, { opacity: 0, y: reducedMotion ? 0 : 8 });
   gsap.set(labels, { opacity: 0, y: reducedMotion ? 0 : 14 });
-  gsap.set(bodies, { opacity: 0, y: reducedMotion ? 0 : 12 });
   gsap.set(todayItem, { opacity: 0, scale: reducedMotion ? 1 : 0.92 });
   gsap.set(dot, { opacity: 0 });
   gsap.set(appLayer, { opacity: 0, clipPath: reducedMotion ? FULL_CLIP : TODAY_CLIP });
@@ -1234,10 +1232,9 @@ export function buildStageTimeline(root: HTMLElement, { reducedMotion, untracked
     BEAT.todayIn[0]
   );
   tl.to(labels, { opacity: dim, y: 0, duration: 0.08, stagger: 0.015 }, BEAT.lede[0]);
-  tl.to(bodies[0], { opacity: 1, y: 0, duration: 0.08 }, BEAT.lede[0] + 0.02);
 
   /* ---------- The labels follow the device ---------- */
-  // The demo's introduction stays while the device changes; the label of the surface it's on comes up.
+  // The label of the surface the device is on comes up.
   const activate = (index: number, beat: number) => {
     labels.forEach((label, i) => tl.to(label, { opacity: i === index ? 1 : dim, duration: 0.1 }, beat));
   };

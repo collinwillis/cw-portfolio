@@ -105,12 +105,7 @@ export default function Stage() {
               </li>
             ))}
           </ul>
-          <div className={styles.bodies}>
-            <p className={styles.body} data-surface-body>
-              {stage.demo}
-            </p>
-            <p className="visually-hidden">{stage.demoAlt}</p>
-          </div>
+          <p className="visually-hidden">{stage.demoAlt}</p>
         </div>
 
         <div className={styles.ruler} data-ruler aria-hidden>

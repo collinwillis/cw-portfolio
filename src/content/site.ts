@@ -105,8 +105,6 @@ export const stage = {
   address: 'localhost:3000',
   title: ['Software for phones,', 'browsers and desktops.'],
   caption: 'Some of the products I’ve worked on.',
-  /** Introduces the app the stage walks across three surfaces. */
-  demo: 'A small demo app, made for this page.',
   /** What the demo shows, for screen readers, which can't watch it. */
   demoAlt:
     'Today, a small to-do app. On the phone, a swipe checks off a task. In the browser, the layout rearranges as the window widens. On the Mac, Command-K opens a palette that checks off another.',

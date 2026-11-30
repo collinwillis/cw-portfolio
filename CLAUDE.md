@@ -13,7 +13,7 @@ Collin Willis's portfolio: a single scroll-driven page built with Next.js 16 (Ap
 5. The work slides up as a sheet: each product with its picture, what it is and Collin's part.
 6. The page ends on a conversation under the same sky, with a Lock screen control that locks the page again.
 
-Tone rules for this site: let the work speak. Collin's name is never the loudest thing on screen, copy is plain and specific, and nothing boasts. No résumé lines: no current employer or job title on the page, no "about me" statement; clients appear only as their products in the work. Never claim more than the work shows: the demo app is introduced as made for this page.
+Tone rules for this site: let the work speak. Collin's name is never the loudest thing on screen, copy is plain and specific, and nothing boasts. No résumé lines: no current employer or job title on the page, no "about me" statement; clients appear only as their products in the work. Never claim more than the work shows. The demo app (Today) carries no label on screen; Collin found "made for this page" meta. Screen readers hear its description (`stage.demoAlt`).
 
 ## Commands
 

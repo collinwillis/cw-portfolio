@@ -266,23 +266,8 @@
   line-height: 1.08;
 }
 
-.bodies {
-  display: grid;
-  margin-top: clamp(22px, 3.6vh, 36px);
-}
-
-.body {
-  grid-area: 1 / 1;
-  max-width: 32ch;
-  color: var(--ink-2);
-  font-size: 18px;
-  line-height: 1.5;
-  text-wrap: pretty;
-}
-
 /* The timeline reveals these. They start hidden only when scripts run (html[data-js] is set before first paint). */
-:global(html[data-js]) .label,
-:global(html[data-js]) .body {
+:global(html[data-js]) .label {
   opacity: 0;
 }
 
@@ -447,17 +432,6 @@
   font-size: 22px;
 }
 
-.viewport[data-layout='stacked'] .bodies,
-.viewport[data-layout='phone'] .bodies {
-  margin-top: 10px;
-  justify-items: center;
-}
-
-.viewport[data-layout='stacked'] .body {
-  max-width: 44ch;
-  font-size: 15.5px;
-}
-
 .viewport[data-layout='stacked'] .piece[data-id='american'] {
   left: 4%;
   top: 9%;
@@ -566,11 +540,6 @@
   font-size: 26px;
 }
 
-.viewport[data-short] .body {
-  font-size: 15px;
-  line-height: 1.45;
-}
-
 .viewport[data-short] .ruler {
   display: none;
 }
@@ -586,11 +555,6 @@
 
 .viewport[data-layout='phone'] .label {
   font-size: 20px;
-}
-
-.viewport[data-layout='phone'] .body {
-  max-width: 36ch;
-  font-size: 14.5px;
 }
 
 .viewport[data-layout='phone'] .piece {
