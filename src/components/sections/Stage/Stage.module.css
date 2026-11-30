@@ -210,7 +210,7 @@
   top: 14%;
 }
 
-.piece[data-id='bilfinger'] {
+.piece[data-id='indemand'] {
   --piece-shadow: 0 0 0 0.5px rgb(21 22 26 / 0.08), 0 24px 48px -18px rgb(30 40 80 / 0.16);
   left: calc(var(--box-x) + 0.04 * var(--box));
   /* Below the caption, however tall the title runs (--below-title is measured in timeline.ts) */
@@ -477,7 +477,7 @@
   top: 11%;
 }
 
-.viewport[data-layout='stacked'] .piece[data-id='bilfinger'] {
+.viewport[data-layout='stacked'] .piece[data-id='indemand'] {
   left: 3%;
   top: auto;
   bottom: 7%;
@@ -514,7 +514,7 @@
   top: 23.5%;
 }
 
-.viewport[data-layout='stacked'][data-orient='portrait'] .piece[data-id='bilfinger'] {
+.viewport[data-layout='stacked'][data-orient='portrait'] .piece[data-id='indemand'] {
   left: 3%;
   bottom: 21.5%;
 }
@@ -546,7 +546,7 @@
   top: 9%;
 }
 
-.viewport[data-short] .piece[data-id='bilfinger'] {
+.viewport[data-short] .piece[data-id='indemand'] {
   left: 3%;
   top: auto;
   bottom: 6%;

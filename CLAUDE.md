@@ -10,7 +10,7 @@ Collin Willis's portfolio: a single scroll-driven page built with Next.js 16 (Ap
 2. Scrolling unlocks it as a sunrise that blooms into a clean paper page.
 3. Pieces of the real work fly in and rest.
 4. The page closes into a phone, and one small demo app is followed from the phone to a browser to a Mac.
-5. A quiet index of the work slides up as a sheet.
+5. The work slides up as a sheet: each product with its picture, what it is and Collin's part.
 6. The page ends on a conversation under the same sky, with a Lock screen control that locks the page again.
 
 Tone rules for this site: let the work speak. Collin's name is never the loudest thing on screen, copy is plain and specific, and nothing boasts. No résumé lines: no current employer or job title on the page, no "about me" statement; clients appear only as their products in the work. Never claim more than the work shows: the demo app is introduced as made for this page.
@@ -95,7 +95,14 @@ In development, `window.__stage` exposes the stage's timelines (`tl`, `tapOpen`,
       - The tab bar and the sidebar slide out and in at the window's edges; md keeps both just outside it.
       - A block only one layout shows fades out where it was, under everything, or fades in once the blocks gliding through its place have left.
       - A load, a rebuild or a refresh (a resize) lands on its layout at rest. Nothing is left on a block's style once it lands.
-  - `Work/` – a quiet index of the products (`site.ts` `work`) and a "Built with" list, presented as a sheet: it slides over the stage, which recedes, rests with its last row on screen for `BEAT.workHold` (0.3u: `--hold` on the section, room in `.work::after`), and recedes in turn when Contact slides over it. Keyboard focus landing in the index while the sheet is still sliding finishes the slide, so the sheet covers the stage and the menu bar and the Island is back; a click never moves the page.
+  - `Work/` – the products (`site.ts` `work`). Each one with a `summary` gets its picture (its collage piece, or its own piece in `WORK_PICTURES` in `widgets/Widgets.tsx` where the collage shows something else: American's inflight inventory, FRED's phone widget; drawn at its real size and scaled to fit its frame, `--k`), what it is, an optional result, and its role, platforms and stack. Each name carries its company's app icon. Work without a summary is listed briefly under "Also". There is no separate skills list, since each piece of work names its own stack.
+    - Each entry has a one-line summary of what the product is, an optional result, and a fact list of Role, Platforms and Built with.
+    - Copy rules:
+      - The role is a short noun phrase: "Sole developer", "Front-end developer".
+      - No dates, backstory or team head counts.
+      - Never "we", and no adjectives.
+      - Use no number Collin can't stand behind.
+    - It's presented as a sheet: it slides over the stage, which recedes, rests with its last row on screen for `BEAT.workHold` (0.3u: `--hold` on the section, room in `.work::after`), and recedes in turn when Contact slides over it. Keyboard focus landing in the index while the sheet is still sliding finishes the slide, so the sheet covers the stage and the menu bar and the Island is back; a click never moves the page.
   - `Contact/` – a conversation over the live wallpaper. Sending opens a `mailto:` with the message prefilled and offers to copy the address; it needs `profile.email`. The footer's Lock screen control calls `relock()`. After a send, the sky deepens behind the status line (`.receipt::before`), so it holds 4.5:1 wherever the sun's light drifts. On phones the header reads through the live sky's hold, not a glow laid over it. Until the live sky is drawn (no WebGL, or while it fades in), a soft deep-blue glow behind the header covers the CSS sky and fades out with the canvas. Under 360px tall the time steps aside and the gaps close up, so the title stays clear of the Island with the profile links set.
 
 ## Animation conventions

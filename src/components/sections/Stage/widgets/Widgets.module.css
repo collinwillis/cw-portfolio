@@ -103,8 +103,9 @@
   white-space: nowrap;
 }
 
+/* Henri's own teal */
 .chip[data-primary] {
-  background: #1fb5a4;
+  background: #049887;
   color: #ffffff;
 }
 
@@ -447,7 +448,89 @@
   color: var(--fg-2);
 }
 
+.status[data-tone='behind'] {
+  background: #fdeceb;
+  color: #b42318;
+}
+
 .status[data-tone='done'] {
   background: #e7f6ee;
   color: #157a4b;
+}
+
+/* ---------- American, in the Work section: the inflight inventory, counted before and after a flight ---------- */
+.sheetTitle {
+  margin-top: 2px;
+  font-size: 16px;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+}
+
+.counts {
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.counts li {
+  display: grid;
+  grid-template-columns: 1fr 46px 46px;
+  align-items: center;
+  height: 26px;
+  font-size: 12px;
+}
+
+.counts li + li {
+  border-top: 1px solid var(--line);
+}
+
+.counts li:first-child {
+  height: 20px;
+  color: var(--fg-2);
+  font-size: 10.5px;
+  font-weight: 500;
+}
+
+.counts li > :not(:first-child) {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.counts li:not(:first-child) > :first-child {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 500;
+}
+
+.diet {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: #fff1df;
+  color: #8f520f;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+/* ---------- FRED, in the Work section: a saved series on the home screen ---------- */
+.fredRow {
+  display: flex;
+  flex: 1;
+  align-items: flex-end;
+  gap: 18px;
+}
+
+.fredRow > div {
+  flex: none;
+}
+
+.fredRow .delta {
+  display: inline-block;
+  margin-top: 8px;
+}
+
+.spark {
+  flex: 1;
+  min-width: 0;
+  height: 70px;
 }

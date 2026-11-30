@@ -33,7 +33,7 @@ export const HOME_ICONS: { id: IconId; label: string }[] = [
   { id: 'fred', label: brands.fred.label },
   { id: 'taxact', label: brands.taxact.label },
   { id: 'consumer', label: brands.consumer.label },
-  { id: 'bilfinger', label: brands.bilfinger.label },
+  { id: 'indemand', label: brands.indemand.label },
   { id: 'today', label: stage.app },
 ];
 

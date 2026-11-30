@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, type CSSProperties } from 'react';
+import { COLLAGE, PIECE_SIZES, WORK_PICTURES } from '@/src/components/sections/Stage/widgets/Widgets';
 import AppIcon from '@/src/components/ui/AppIcon';
 import { brands, newTab, work, type WorkItem } from '@/src/content/site';
 import { BEAT, unitPx } from '@/src/lib/beats';
@@ -12,6 +13,16 @@ import styles from './Work.module.css';
 
 /** How far a surface recedes while the next one slides over it. */
 const RECEDE = { scale: 0.94, radius: 28, dim: 0.12 };
+
+/**
+ * How much of its frame a piece may fill, across and down, and how far a small one may grow. The frames are sized by
+ * CSS; Work scales each piece to fit (--k), as the stage does with its collage.
+ */
+const FIT = { w: 0.84, h: 0.74, max: 1.25 };
+
+/** Work with a summary gets a picture and its two lines; the rest is listed briefly under it. */
+const featured = work.items.filter(item => item.summary);
+const brief = work.items.filter(item => !item.summary);
 
 /** Multi-word names stay on one line: React Native never breaks after React. */
 const keepTogether = (name: string) => name.replace(/ /g, ' ');
@@ -26,15 +37,29 @@ function hostOf(url: string) {
 }
 
 /**
- * A quiet index of the work, on a sheet that slides up over the stage, rests
- * with its last row on screen (BEAT.workHold), and recedes the same way when
- * Contact slides up over it.
+ * The work, on a sheet that slides up over the stage, rests with its last row on screen (BEAT.workHold), and recedes
+ * the same way when Contact slides up over it. Each piece of work has its picture (its piece from the collage), what it
+ * is and your part; work without its words yet is listed briefly under them.
  */
 export default function Work() {
   const root = useRef<HTMLElement>(null);
   const sheetRef = useRef<HTMLDivElement>(null);
   const dimRef = useRef<HTMLDivElement>(null);
   const reducedMotion = usePrefersReducedMotion();
+
+  // Each picture's piece is drawn at its real size and scaled to fit its frame. ResizeObserver reports before paint,
+  // so a piece is never drawn at the wrong size.
+  useIsoLayoutEffect(() => {
+    const frames = Array.from(root.current?.querySelectorAll<HTMLElement>('[data-picture]') ?? []);
+    const fit = (frame: HTMLElement) => {
+      const { w, h } = PIECE_SIZES[frame.dataset.kind as keyof typeof PIECE_SIZES];
+      const k = Math.min((frame.clientWidth * FIT.w) / w, (frame.clientHeight * FIT.h) / h, FIT.max);
+      frame.style.setProperty('--k', k.toFixed(4));
+    };
+    const observer = new ResizeObserver(entries => entries.forEach(entry => fit(entry.target as HTMLElement)));
+    frames.forEach(frame => observer.observe(frame));
+    return () => observer.disconnect();
+  }, []);
 
   // The sheet pins once its bottom meets the viewport's bottom, which needs its height.
   useIsoLayoutEffect(() => {
@@ -219,25 +244,97 @@ export default function Work() {
             {work.title}
           </h2>
 
-          <ul className={styles.list}>
-            {work.items.map(item => (
-              <Row key={`${item.brand}-${item.product ?? ''}`} item={item} />
+          <p className={styles.intro}>{work.intro}</p>
+
+          <ul className={styles.cases}>
+            {featured.map(item => (
+              <Case key={`${item.brand}-${item.product ?? ''}`} item={item} />
             ))}
           </ul>
 
-          <h3 className={styles.subtitle}>{work.builtWith.title}</h3>
-          <dl className={styles.stack}>
-            {work.builtWith.groups.map(group => (
-              <div key={group.label} className={styles.group}>
-                <dt>{group.label}</dt>
-                <dd>{group.items.map(keepTogether).join(', ')}</dd>
-              </div>
-            ))}
-          </dl>
+          {brief.length ? (
+            <>
+              <h3 className={styles.subtitle}>{work.more}</h3>
+              <ul className={styles.list}>
+                {brief.map(item => (
+                  <Row key={`${item.brand}-${item.product ?? ''}`} item={item} />
+                ))}
+              </ul>
+            </>
+          ) : null}
         </div>
         <div ref={dimRef} className={styles.dim} aria-hidden />
       </div>
     </section>
+  );
+}
+
+function ProductLink({ item, className }: { item: WorkItem; className?: string }) {
+  if (!item.url) return null;
+  return (
+    <a className={`${styles.link} ${className ?? ''}`} href={item.url} target="_blank" rel="noreferrer">
+      {item.linkLabel || hostOf(item.url)}
+      <span className="visually-hidden"> {newTab}</span>
+      <svg className={styles.arrow} viewBox="0 0 10 10" aria-hidden>
+        <path
+          d="M2.5 7.5l5-5M3.6 2.5h3.9v3.9"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.3"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </svg>
+    </a>
+  );
+}
+
+/**
+ * The product's piece from the collage (or, in WORK_PICTURES, the product as Collin built it), in a frame of morning
+ * light. The words beside it say what it shows.
+ */
+function Picture({ id }: { id: WorkItem['brand'] }) {
+  const piece = WORK_PICTURES[id] ?? COLLAGE.find(entry => entry.id === id);
+  if (!piece) return null;
+  const { w, h } = PIECE_SIZES[piece.kind];
+  const { Component } = piece;
+  return (
+    <div className={styles.picture} data-picture data-kind={piece.kind} aria-hidden>
+      <div className={styles.pictureScale} style={{ '--w': w, '--h': h } as CSSProperties}>
+        <Component />
+      </div>
+    </div>
+  );
+}
+
+function Case({ item }: { item: WorkItem }) {
+  const name = item.product ?? brands[item.brand].name;
+  const facts = [
+    { label: work.facts.role, value: item.role },
+    { label: work.facts.platforms, value: item.surfaces.join(', ') },
+    { label: work.facts.stack, value: item.stack?.map(keepTogether).join(', ') },
+  ].filter(fact => fact.value);
+  return (
+    <li className={styles.case}>
+      <Picture id={item.brand} />
+      <div className={styles.text}>
+        <h3 className={styles.caseName}>
+          <AppIcon id={item.brand} size={28} />
+          {name}
+        </h3>
+        <p className={styles.summary}>{item.summary}</p>
+        {item.result ? <p className={styles.result}>{item.result}</p> : null}
+        <dl className={styles.facts}>
+          {facts.map(fact => (
+            <div key={fact.label} className={styles.fact}>
+              <dt>{fact.label}</dt>
+              <dd>{fact.value}</dd>
+            </div>
+          ))}
+        </dl>
+        <ProductLink item={item} className={styles.caseLink} />
+      </div>
+    </li>
   );
 }
 
@@ -252,23 +349,7 @@ function Row({ item }: { item: WorkItem }) {
           <span className="visually-hidden">, </span>
           {item.surfaces.join(', ')}
         </span>
-        {item.url ? (
-          <a className={styles.link} href={item.url} target="_blank" rel="noreferrer">
-            {item.linkLabel || hostOf(item.url)}
-            <span className="visually-hidden"> {newTab}</span>
-            <svg className={styles.arrow} viewBox="0 0 10 10" aria-hidden>
-              <path
-                d="M2.5 7.5l5-5M3.6 2.5h3.9v3.9"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.3"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-          </a>
-        ) : null}
-        {item.built ? <p className={styles.built}>{item.built}</p> : null}
+        <ProductLink item={item} />
       </div>
     </li>
   );

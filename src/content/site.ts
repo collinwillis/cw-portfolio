@@ -16,7 +16,7 @@ export const profile = {
   github: 'https://github.com/collinwillis',
 };
 
-export type BrandId = 'henri' | 'american' | 'fred' | 'taxact' | 'consumer' | 'bilfinger';
+export type BrandId = 'henri' | 'american' | 'fred' | 'taxact' | 'consumer' | 'indemand';
 
 export interface Brand {
   id: BrandId;
@@ -24,14 +24,14 @@ export interface Brand {
   name: string;
   /** Short name, used under app icons. */
   label: string;
-  /** Logo shown inside the app icon tile. Omit to render a glyph instead. */
+  /** Logo shown inside the app icon tile. */
   logo?: string;
   /** Tile background behind the logo. */
   tile: string;
 }
 
 export const brands: Record<BrandId, Brand> = {
-  henri: { id: 'henri', name: 'Henri', label: 'Henri', tile: '#1fb5a4' },
+  henri: { id: 'henri', name: 'Henri', label: 'Henri', logo: '/images/companies/png/henri.png', tile: '#ffffff' },
   american: {
     id: 'american',
     name: 'American Airlines',
@@ -49,18 +49,19 @@ export const brands: Record<BrandId, Brand> = {
   taxact: { id: 'taxact', name: 'TaxAct', label: 'TaxAct', logo: '/images/companies/png/taxact.svg', tile: '#25215e' },
   consumer: {
     id: 'consumer',
-    // TODO: the product's real name and a logo at least 256px square.
-    name: 'Consumer Direct',
+    // ConsumerDirect, Inc., the fintech behind SmartCredit. TODO: a logo at least 256px square.
+    name: 'ConsumerDirect',
     label: 'Consumer',
     logo: '/images/companies/png/consumer_direct.png',
     tile: '#ffffff',
   },
-  bilfinger: {
-    id: 'bilfinger',
-    name: 'Bilfinger Westcon',
-    label: 'Bilfinger',
-    logo: '/images/companies/png/bilfinger.png',
-    tile: '#ffffff',
+  // An industrial construction company. Its icon is the one Collin's estimating app for them carries.
+  indemand: {
+    id: 'indemand',
+    name: 'InDemand',
+    label: 'InDemand',
+    logo: '/images/companies/png/indemand.png',
+    tile: '#2f78bd',
   },
 };
 
@@ -103,7 +104,7 @@ export const stage = {
   /** What the demo browser's address bar shows. */
   address: 'localhost:3000',
   title: ['Software for phones,', 'browsers and desktops.'],
-  caption: 'Some of the products I’ve helped build.',
+  caption: 'Some of the products I’ve worked on.',
   /** Introduces the app the stage walks across three surfaces. */
   demo: 'A small demo app, made for this page.',
   /** What the demo shows, for screen readers, which can't watch it. */
@@ -117,14 +118,25 @@ export const stage = {
   ],
 };
 
+/**
+ * One piece of work, written for someone deciding whether to hire: what it is in one plain line, and Collin's role
+ * in a few words ('Sole developer', 'Front-end developer'). No dates, backstory or team head counts, no adjectives, and
+ * no number he can't stand behind. Items without a summary are listed briefly under the others.
+ */
 export interface WorkItem {
   brand: BrandId;
   /** The product's name, when it differs from the brand's. */
   product?: string;
   /** Where it runs, in the visitor's words: 'iPhone', 'Android', 'Web', 'Windows'. */
   surfaces: string[];
-  /** TODO: one plain phrase about what you built, at most about 60 characters. */
-  built?: string;
+  /** What it is, in one plain line. */
+  summary?: string;
+  /** Collin's role, as a short noun phrase. */
+  role?: string;
+  /** One real result, such as users, downloads or bids priced. Never an estimate. */
+  result?: string;
+  /** What it's built with, for technical readers. */
+  stack?: string[];
   /** A public link to the product, if there is one. */
   url?: string;
   /** What the link says, naming where it goes: 'fred.stlouisfed.org' or 'App Store'. */
@@ -132,36 +144,75 @@ export interface WorkItem {
 }
 
 const workItems: WorkItem[] = [
-  { brand: 'american', surfaces: ['Phone'] },
+  {
+    brand: 'indemand',
+    surfaces: ['Mac', 'Windows'],
+    summary:
+      'Desktop software an industrial construction company runs on. Precision prices their bids, and Momentum tracks each job’s progress against the estimate.',
+    role: 'Sole developer, from first meeting to release',
+    result: 'Used to price more than 700 bids.',
+    stack: ['Tauri', 'React', 'TypeScript', 'Convex'],
+  },
+  {
+    brand: 'american',
+    surfaces: ['Web'],
+    summary:
+      'American’s in-house app for inflight inventory: snacks, drinks and meals counted before and after each flight, with receipt lookup.',
+    role: 'Front-end developer',
+    stack: ['Next.js', 'Spring Boot'],
+  },
+  {
+    brand: 'consumer',
+    surfaces: ['Server'],
+    summary:
+      'The fintech platform behind SmartCredit and ConsumerDirect’s other credit and money apps, also offered to partners through APIs.',
+    role: 'Back-end developer',
+    stack: ['Java', 'Spring Boot'],
+  },
   {
     brand: 'fred',
     product: 'FRED',
-    surfaces: ['Web'],
-    url: 'https://fred.stlouisfed.org',
+    surfaces: ['iPhone', 'Android'],
+    summary:
+      'The St. Louis Fed’s app for FRED economic data: search data series, build graphs and sync favorites with the website.',
+    role: 'Mobile developer, including the app’s rewrite',
+    stack: ['React Native', 'Expo'],
+    url: 'https://fred.stlouisfed.org/fred-mobile/',
     linkLabel: 'fred.stlouisfed.org',
   },
-  { brand: 'henri', surfaces: ['Phone'] },
-  { brand: 'bilfinger', surfaces: ['Desktop'] },
-  { brand: 'consumer', surfaces: ['Web'] },
-  { brand: 'taxact', surfaces: ['Phone'] },
+  {
+    brand: 'henri',
+    surfaces: ['iPhone', 'Android'],
+    summary:
+      'The resident app for apartment communities on Henri: pay rent, request maintenance, book amenities and chat with neighbors.',
+    role: 'Mobile developer',
+    // The App Store's figure for the app as a whole. Update it now and then.
+    result: 'Rated 4.8 on the App Store from 1,700 ratings.',
+    stack: ['React Native', 'Ruby on Rails'],
+    url: 'https://apps.apple.com/us/app/henri-home/id1164537239',
+    linkLabel: 'App Store',
+  },
+  {
+    brand: 'taxact',
+    surfaces: ['iPhone', 'Android'],
+    summary: 'TaxAct’s app for filing taxes from your phone.',
+    role: 'Mobile developer, including the filing chatbot',
+    stack: ['Flutter', 'Firebase'],
+  },
 ];
 
 /** Read by screen readers after every link that opens in a new tab. */
 export const newTab = '(opens in a new tab)';
 
-/** The work, in the order the collage shows it. */
+/** The work, in the order the Work section lists it. */
 export const work = {
   title: 'Work',
+  intro: 'Software companies run on every day, and apps their customers use.',
   items: workItems,
-  builtWith: {
-    title: 'Built with',
-    groups: [
-      { label: 'Phones', items: ['React Native', 'Flutter', 'Dart'] },
-      { label: 'Browsers', items: ['TypeScript', 'React', 'Next.js', 'Angular', 'Svelte', 'Tailwind CSS'] },
-      { label: 'Desktops and servers', items: ['C#', '.NET', 'Java', 'Spring Boot', 'Node.js', 'Python'] },
-      { label: 'Data and tools', items: ['PostgreSQL', 'MySQL', 'MongoDB', 'Supabase', 'Firebase', 'Docker', 'Figma'] },
-    ],
-  },
+  /** The facts under each piece of work. */
+  facts: { role: 'Role', platforms: 'Platforms', stack: 'Built with' },
+  /** Over the work listed briefly, with no summary yet. */
+  more: 'Also',
 };
 
 /** What the work calls a brand: the product's own name when it has one ('FRED'). */

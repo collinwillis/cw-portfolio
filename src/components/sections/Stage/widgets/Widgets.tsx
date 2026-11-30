@@ -2,7 +2,7 @@
 
 import { useState, type CSSProperties, type ReactNode } from 'react';
 import AppIcon from '@/src/components/ui/AppIcon';
-import { brands, productName, type BrandId } from '@/src/content/site';
+import { brands, type BrandId } from '@/src/content/site';
 import { formatClock, useNow } from '@/src/lib/hooks';
 import styles from './Widgets.module.css';
 
@@ -242,55 +242,122 @@ export function FredCard() {
   );
 }
 
+/** ConsumerDirect's platform, as a member sees it: a credit score with all three bureaus behind it. */
 export function ConsumerCard() {
   return (
-    // TODO: the product's real address, once its name is confirmed in site.ts. A page title takes no padlock.
-    <BrowserCard address="Loan application" secure={false}>
+    // A page title takes no padlock
+    <BrowserCard address="Credit overview" secure={false}>
       <div className={styles.seriesRow}>
         <div>
-          <p className={styles.label}>Your home loan</p>
-          <p className={styles.value}>$425,000</p>
+          <p className={styles.label}>Your credit score</p>
+          <p className={styles.value}>742</p>
         </div>
-        <span className={styles.approved}>Pre-approved</span>
+        <span className={styles.approved}>+14 this month</span>
       </div>
-      <p className={styles.stepLabel}>Step 3 of 4: Documents</p>
+      <p className={styles.stepLabel}>Very good</p>
       <div className={styles.progress} aria-hidden>
-        <span style={{ width: '72%' }} />
+        <span style={{ width: '80%' }} />
       </div>
       <div className={styles.terms}>
         <span>
-          <b>6.25%</b>Rate
+          <b>742</b>TransUnion
         </span>
         <span>
-          <b>30 years</b>Term
+          <b>738</b>Equifax
         </span>
         <span>
-          <b>$2,617</b>Monthly
+          <b>745</b>Experian
         </span>
       </div>
     </BrowserCard>
   );
 }
 
-export function BilfingerWindow() {
+/** The Work section's picture of FRED: the phone app Collin rewrote, as a home screen widget for a saved series. */
+export function FredWidget() {
+  const line =
+    'M0 50 L14 47 L28 50 L42 41 L56 43 L70 35 L84 38 L98 29 L112 32 L126 24 L140 27 L154 18 L168 21 L182 12 L196 9';
+  return (
+    <Widget kind="medium" brand="fred" aside="Updated today">
+      <div className={styles.fredRow}>
+        <div>
+          <p className={styles.label}>S&amp;P 500</p>
+          <p className={styles.value}>4,783.45</p>
+          <span className={styles.delta}>+2.4%</span>
+        </div>
+        <svg className={styles.spark} viewBox="0 0 196 60" preserveAspectRatio="none" aria-hidden>
+          <defs>
+            <linearGradient id="fred-spark" x1="0" x2="0" y1="0" y2="1">
+              <stop offset="0" stopColor="#2f7bf6" stopOpacity="0.2" />
+              <stop offset="1" stopColor="#2f7bf6" stopOpacity="0" />
+            </linearGradient>
+          </defs>
+          <path d={`${line} L196 60 L0 60Z`} fill="url(#fred-spark)" />
+          <path d={line} fill="none" stroke="#2f7bf6" strokeWidth="1.75" strokeLinejoin="round" />
+        </svg>
+      </div>
+    </Widget>
+  );
+}
+
+/** The Work section's picture of American: the inflight inventory app, counted before and after a flight. */
+export function AmericanInventory() {
   const rows = [
-    { id: 'WO-1187', task: 'Pump inspection', status: 'In progress', tone: 'active' },
-    { id: 'WO-1186', task: 'Valve replacement', status: 'Scheduled', tone: 'idle' },
-    { id: 'WO-1185', task: 'Heat exchanger cleaning', status: 'Done', tone: 'done' },
-    { id: 'WO-1184', task: 'Scaffold build', status: 'Done', tone: 'done' },
+    { item: 'Snack mix', before: 48, after: 12 },
+    { item: 'Sparkling water', before: 36, after: 9 },
+    { item: 'Chicken entrée', before: 24, after: 3 },
+    { item: 'Gluten-free meal', before: 4, after: 1, diet: true },
   ];
   return (
-    <WindowCard title={productName('bilfinger')}>
+    <BrowserCard address="Inflight inventory" secure={false}>
+      <div className={styles.seriesRow}>
+        <div>
+          <p className={styles.label}>AA 2847 · DFW to LAX</p>
+          <p className={styles.sheetTitle}>Galley count</p>
+        </div>
+        <span className={styles.approved}>Counted</span>
+      </div>
+      <ul className={styles.counts}>
+        <li>
+          <span>Item</span>
+          <span>Before</span>
+          <span>After</span>
+        </li>
+        {rows.map(row => (
+          <li key={row.item}>
+            <span>
+              {row.item}
+              {row.diet ? <span className={styles.diet}>Dietary</span> : null}
+            </span>
+            <span>{row.before}</span>
+            <span>{row.after}</span>
+          </li>
+        ))}
+      </ul>
+    </BrowserCard>
+  );
+}
+
+/** InDemand's Momentum: a job's progress by work breakdown, in man-hours earned against the estimate. */
+export function MomentumWindow() {
+  const rows = [
+    { code: '10000', name: 'Mobilize', status: 'Complete', tone: 'done' },
+    { code: '30000', name: 'Concrete', status: '75%', tone: 'active' },
+    { code: '40000', name: 'Piping', status: '60%', tone: 'active' },
+    { code: '50000', name: 'Structural steel', status: 'Behind', tone: 'behind' },
+  ];
+  return (
+    <WindowCard title="Momentum">
       <div className={styles.toolbar}>
-        <AppIcon id="bilfinger" size={16} />
+        <AppIcon id="indemand" size={16} />
         <span className={styles.toolbarTitle}>Unit 4 turnaround</span>
-        <span className={styles.toolbarMeta}>87% complete</span>
+        <span className={styles.toolbarMeta}>1,240 of 2,860 MH earned</span>
       </div>
       <ul className={styles.table}>
         {rows.map(row => (
-          <li key={row.id}>
-            <span className={styles.mono}>{row.id}</span>
-            <span className={styles.task}>{row.task}</span>
+          <li key={row.code}>
+            <span className={styles.mono}>{row.code}</span>
+            <span className={styles.task}>{row.name}</span>
             <span className={styles.status} data-tone={row.tone}>
               {row.status}
             </span>
@@ -305,10 +372,16 @@ export const COLLAGE: { id: BrandId; kind: PieceKind; Component: () => ReactNode
   { id: 'american', kind: 'medium', Component: AmericanWidget },
   { id: 'fred', kind: 'web', Component: FredCard },
   { id: 'henri', kind: 'medium', Component: HenriWidget },
-  { id: 'bilfinger', kind: 'window', Component: BilfingerWindow },
+  { id: 'indemand', kind: 'window', Component: MomentumWindow },
   { id: 'consumer', kind: 'web', Component: ConsumerCard },
   { id: 'taxact', kind: 'small', Component: TaxActWidget },
 ];
+
+/** Where the Work section shows a product as Collin built it rather than as the collage's piece shows it. */
+export const WORK_PICTURES: Partial<Record<BrandId, { kind: PieceKind; Component: () => ReactNode }>> = {
+  american: { kind: 'web', Component: AmericanInventory },
+  fred: { kind: 'medium', Component: FredWidget },
+};
 
 export function pieceBoxStyle(kind: PieceKind): CSSProperties {
   const { w, h } = PIECE_SIZES[kind];

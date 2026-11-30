@@ -122,10 +122,10 @@ const PHONE_PLANS: { minWidth: number; up: Cluster; down: Cluster }[] = [
   {
     minWidth: 600,
     up: { left: ['american', 'taxact'], right: 'henri' },
-    down: { left: ['fred', 'consumer'], right: 'bilfinger' },
+    down: { left: ['fred', 'consumer'], right: 'indemand' },
   },
-  { minWidth: 0, up: { left: ['american', 'taxact'], right: 'henri' }, down: { left: ['fred'], right: 'bilfinger' } },
-  { minWidth: 0, up: { left: ['american'], right: 'henri' }, down: { left: ['fred'], right: 'bilfinger' } },
+  { minWidth: 0, up: { left: ['american', 'taxact'], right: 'henri' }, down: { left: ['fred'], right: 'indemand' } },
+  { minWidth: 0, up: { left: ['american'], right: 'henri' }, down: { left: ['fred'], right: 'indemand' } },
 ];
 
 interface Rect {

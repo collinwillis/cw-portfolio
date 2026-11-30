@@ -13,9 +13,9 @@ interface AppIconProps {
   label?: string;
 }
 
-/** FRED ships a full app icon, so it fills the tile instead of sitting inside it. */
-const FULL_BLEED: Partial<Record<IconId, boolean>> = { fred: true };
-const LOGO_SCALE: Partial<Record<IconId, number>> = { taxact: 0.9, american: 0.66, consumer: 0.68, bilfinger: 0.7 };
+/** These ship full app icons, so they fill the tile instead of sitting inside it. */
+const FULL_BLEED: Partial<Record<IconId, boolean>> = { fred: true, indemand: true, henri: true };
+const LOGO_SCALE: Partial<Record<IconId, number>> = { taxact: 0.9, american: 0.66, consumer: 0.68 };
 
 export default function AppIcon({ id, size = 40, className, label }: AppIconProps) {
   const brand = id === 'today' ? null : brands[id];
@@ -45,25 +45,13 @@ export default function AppIcon({ id, size = 40, className, label }: AppIconProp
           decoding="async"
         />
       ) : (
-        <Glyph id={id} />
+        <Glyph />
       )}
     </span>
   );
 }
 
-function Glyph({ id }: { id: IconId }) {
-  if (id === 'henri') {
-    return (
-      <svg viewBox="0 0 24 24" className={styles.glyph} fill="none" aria-hidden>
-        <path
-          d="M4.5 10.8 12 4.6l7.5 6.2v8.1a1.1 1.1 0 0 1-1.1 1.1h-3.9v-5.2h-5v5.2H5.6a1.1 1.1 0 0 1-1.1-1.1z"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinejoin="round"
-        />
-      </svg>
-    );
-  }
+function Glyph() {
   // Today: the demo app the stage walks across phone, browser and desktop.
   return (
     <svg viewBox="0 0 24 24" className={styles.today} aria-hidden>
