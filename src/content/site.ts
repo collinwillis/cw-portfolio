@@ -204,7 +204,7 @@ export const newTab = '(opens in a new tab)';
 
 /** The work, in the order the Work section lists it. */
 export const work = {
-  title: 'Work',
+  title: 'Selected work',
   intro: 'Software companies run on every day, and apps their customers use.',
   items: workItems,
   /** The facts under each piece of work. */
