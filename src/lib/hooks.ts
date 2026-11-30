@@ -2,6 +2,8 @@
 
 import { useEffect, useLayoutEffect, useState, useSyncExternalStore } from 'react';
 
+export { formatClock, formatLockDate, formatMenuDate } from './clock';
+
 /** useLayoutEffect on the client, useEffect on the server (silences SSR warnings). */
 export const useIsoLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 
@@ -13,7 +15,11 @@ function subscribeReducedMotion(callback: () => void) {
   return () => mql.removeEventListener('change', callback);
 }
 
-/** True when the visitor asked the OS for less motion. False during SSR. */
+/**
+ * True when the visitor asked the OS for less motion. False during SSR and hydration, so an effect that builds
+ * animation reads the setting itself (`prefersReducedMotion()`) and keeps this as its dependency, to rebuild when
+ * the setting changes. Built from this value, a reduced-motion visitor would see full motion until hydration ends.
+ */
 export function usePrefersReducedMotion() {
   return useSyncExternalStore(
     subscribeReducedMotion,
@@ -27,31 +33,33 @@ export function prefersReducedMotion() {
 }
 
 /**
- * The visitor's current time, refreshed every few seconds. Null during SSR
- * and the first client render, so hydration never mismatches.
+ * The visitor's current time. It ticks on the minute, so every clock on the
+ * page (lock screen, phone, menu bar, messages) turns over at the same moment.
+ * Null during SSR and the first client render, so hydration never mismatches.
  */
-export function useNow(intervalMs = 5_000) {
+export function useNow() {
   const [now, setNow] = useState<Date | null>(null);
 
   useEffect(() => {
-    const tick = () => setNow(new Date());
+    let timer = 0;
+    const tick = () => {
+      const date = new Date();
+      setNow(date);
+      const untilNextMinute = 60_000 - (date.getSeconds() * 1000 + date.getMilliseconds());
+      timer = window.setTimeout(tick, untilNextMinute + 20);
+    };
+    const onVisibility = () => {
+      if (document.hidden) return;
+      window.clearTimeout(timer);
+      tick();
+    };
     tick();
-    const id = window.setInterval(tick, intervalMs);
-    return () => window.clearInterval(id);
-  }, [intervalMs]);
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      window.clearTimeout(timer);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, []);
 
   return now;
-}
-
-/** 9:41, or 9:41 AM with the period. */
-export function formatClock(date: Date, withPeriod = false) {
-  const hours = date.getHours() % 12 || 12;
-  const minutes = date.getMinutes().toString().padStart(2, '0');
-  const period = withPeriod ? (date.getHours() >= 12 ? ' PM' : ' AM') : '';
-  return `${hours}:${minutes}${period}`;
-}
-
-/** Wednesday, November 19 */
-export function formatLockDate(date: Date) {
-  return date.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
 }

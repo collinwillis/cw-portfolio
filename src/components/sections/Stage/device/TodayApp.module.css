@@ -22,11 +22,18 @@
   color: var(--ink);
   font-family: var(--font-ui);
   font-size: 14px;
+  font-weight: 400;
   line-height: 1.3;
   letter-spacing: -0.01em;
+  /* Each reflow stays inside the app */
+  contain: layout paint;
 }
 
-/* Everything that only some layouts show starts hidden */
+/*
+ * Everything that only some layouts show starts hidden. A breakpoint crossed while someone watches plays its switch
+ * (timeline.ts): blocks glide to their new places, and one that only a layout shows fades in or out. A layout that a
+ * load or a resize lands on is simply there.
+ */
 .sidebar,
 .chart,
 .detail,
@@ -37,21 +44,6 @@
 .who,
 .projects {
   display: none;
-}
-
-/* Elements that appear when a breakpoint is crossed settle in */
-.sidebar,
-.chart,
-.detail,
-.search {
-  animation: enter 0.55s var(--ease-out) backwards;
-}
-
-@keyframes enter {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
 }
 
 /* ---------- Cards ---------- */
@@ -67,10 +59,10 @@
   align-items: center;
   gap: 20px;
   padding: 20px 22px;
-  /* Azure with the morning sun coming in at the corner */
+  /* Azure with the morning sun coming in at the corner, through the pale horizon */
   background:
-    radial-gradient(80% 120% at 100% 0%, rgb(255 190 110 / 0.75), transparent 62%),
-    linear-gradient(150deg, #3d8bff 0%, #1d5ad8 100%);
+    radial-gradient(60% 110% at 100% 0%, rgb(255 194 75 / 0.95), rgb(255 241 223 / 0.85) 24%, transparent 56%),
+    linear-gradient(150deg, #4b95ff 0%, #1d5ad8 100%);
   color: #ffffff;
   box-shadow: 0 18px 36px -18px rgb(47 123 246 / 0.6);
 }
@@ -99,15 +91,10 @@
   opacity: 0.76;
 }
 
-.countSwap {
-  position: relative;
+.digit {
   display: inline-block;
-}
-
-.countSwap [data-count-after] {
-  position: absolute;
-  left: 0;
-  opacity: 0;
+  min-width: 0.62em;
+  font-variant-numeric: tabular-nums;
 }
 
 .cardHead {
@@ -164,7 +151,8 @@
   background: #e3e6f3;
 }
 
-.bars span[data-today] i {
+.bars span[data-week-today] i {
+  height: 6%;
   background: var(--accent);
 }
 
@@ -174,12 +162,13 @@
   font-weight: 600;
 }
 
-.bars span[data-today] b {
+.bars span[data-week-today] b {
   color: var(--accent);
 }
 
 .list {
   grid-area: list;
+  align-self: start;
   min-height: 0;
   padding: 16px 18px 6px;
   background: var(--card);
@@ -193,11 +182,39 @@
 }
 
 .list li {
+  position: relative;
+  /* A swiped row slides within its own bounds, as it does on iOS */
+  overflow: hidden;
+}
+
+/* A row's content, which slides to reveal a swipe action underneath */
+.row {
+  position: relative;
   display: grid;
   grid-template-columns: 22px 1fr auto;
   align-items: center;
   gap: 12px;
   height: 58px;
+  background: var(--card);
+}
+
+.rowAction {
+  position: absolute;
+  top: 7px;
+  bottom: 7px;
+  left: 0;
+  display: flex;
+  align-items: center;
+  width: 118px;
+  padding-left: 20px;
+  border-radius: 12px;
+  background: var(--accent);
+  opacity: 0;
+}
+
+.rowAction > span {
+  display: grid;
+  place-items: center;
 }
 
 .list li + li {
@@ -260,10 +277,13 @@
   border-radius: 50%;
 }
 
+/* At least as wide as the longest time ('00:00'), so the column beside it lines up in every row */
 .time {
+  min-width: 5ch;
   color: var(--ink-2);
   font-size: 13px;
   font-variant-numeric: tabular-nums;
+  text-align: right;
 }
 
 .who {
@@ -304,6 +324,8 @@
   font-weight: 700;
   letter-spacing: -0.03em;
   line-height: 1.15;
+  /* A switch that changes its size draws it from the old size about this corner (timeline.ts) */
+  transform-origin: 0 0;
 }
 
 .count {
@@ -346,6 +368,7 @@
 
 /* ---------- Tab bar (phone) ---------- */
 .tabbar {
+  position: relative;
   grid-area: tabbar;
   grid-template-columns: repeat(4, 1fr);
   height: 84px;
@@ -360,13 +383,28 @@
   flex-direction: column;
   align-items: center;
   gap: 3px;
-  color: var(--ink-3);
-  font-size: 10px;
+  color: var(--ink-2);
+  font-size: 11px;
   font-weight: 500;
 }
 
 .tabbar span[data-active] {
   color: var(--accent);
+}
+
+/* The home indicator, which every iPhone app leaves room for under its tab bar */
+.tabbar::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 8px;
+  width: 134px;
+  height: 5px;
+  border-radius: 3px;
+  background: var(--ink);
+  translate: -50% 0;
+  /* It fades with the rest of the phone's chrome as the phone becomes a browser (Device.module.css) */
+  opacity: calc(1 - var(--chrome, 0));
 }
 
 /* ---------- Sidebar ---------- */
@@ -387,15 +425,6 @@
   font-size: 15px;
   font-weight: 700;
   letter-spacing: -0.02em;
-}
-
-.mark {
-  display: grid;
-  place-items: center;
-  width: 24px;
-  height: 24px;
-  border-radius: 7px;
-  background: var(--accent);
 }
 
 .nav {
@@ -554,6 +583,9 @@
 }
 
 .box {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
   width: 16px;
   height: 16px;
   border-radius: 5px;
@@ -575,7 +607,7 @@
   position: absolute;
   inset: 0;
   z-index: 4;
-  background: rgb(18 20 43 / 0.14);
+  background: rgb(18 20 43 / 0.06);
   opacity: 0;
   pointer-events: none;
 }
@@ -602,7 +634,6 @@
   gap: 10px;
   height: 52px;
   padding: 0 16px;
-  border-bottom: 1px solid var(--line);
   color: var(--ink-3);
 }
 
@@ -618,12 +649,26 @@
   height: 19px;
   margin-left: 1px;
   background: var(--accent);
+  animation: blink 1.06s steps(1) infinite;
 }
 
+/*
+ * It blinks by visibility, not opacity: an endless opacity animation runs on the compositor, which would keep the
+ * palette, and what's drawn over it, on layers of their own while the palette is closed.
+ */
+@keyframes blink {
+  50% {
+    visibility: hidden;
+  }
+}
+
+/* The palette opens as its field and grows to show these (timeline.ts); the divider comes with them */
 .results {
   margin: 0;
   padding: 6px;
   list-style: none;
+  box-shadow: inset 0 1px 0 var(--line);
+  opacity: 0;
 }
 
 .results li {
@@ -633,23 +678,42 @@
   height: 40px;
   padding: 0 10px;
   border-radius: 8px;
+  color: var(--ink);
   font-size: 14px;
 }
 
 .results li[data-active] {
   background: var(--accent-soft);
+}
+
+.resultText {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* The matched query, the way a real palette marks it */
+.resultText b {
   color: var(--accent);
-  font-weight: 560;
+  font-weight: 650;
+}
+
+.resultCheck {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--accent);
 }
 
 .resultIcon {
-  width: 8px;
-  height: 8px;
-  border-radius: 3px;
-}
-
-.resultIcon[data-neutral] {
-  background: var(--ink-3);
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px var(--ink-3);
 }
 
 /* =================================================================
@@ -660,22 +724,77 @@
   grid-template-rows: auto auto 1fr auto;
   grid-template-areas: 'header' 'progress' 'list' 'tabbar';
   gap: 16px;
-  padding: 62px 16px 0;
+  /* Room for the phone's status bar, which the browser's toolbar takes over as it grows in: the header holds still */
+  padding: max(16px, calc(62px - var(--toolbar, 0px))) 16px 0;
 }
 
 .app[data-bp='sm'] .tabbar {
   display: grid;
 }
 
+/*
+ * A narrow browser has no home indicator: the bar gives up its room (84 to 58px) as the toolbar grows in (0 to 46px,
+ * TOOLBAR.browser in timeline.ts), so the two settle together.
+ */
+.app[data-surface='web'] .tabbar {
+  height: calc(84px - var(--toolbar, 0px) * 26 / 46);
+}
+
 /* =================================================================
    md: narrow browser, two columns
    ================================================================= */
 .app[data-bp='md'] {
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
-  grid-template-rows: 68px auto minmax(0, 1fr);
-  grid-template-areas: 'header header' 'progress list' 'chart list';
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: 68px auto auto;
+  grid-template-areas: 'header header' 'progress chart' 'list list';
+  align-content: start;
   gap: 16px;
   padding: 0 22px 22px;
+}
+
+/*
+ * The phone's tab bar waits just below the window and the sidebar just left of it, out of the grid, so the switches
+ * on either side slide them out and in at those edges.
+ */
+.app[data-bp='md'] .tabbar {
+  display: grid;
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  grid-area: auto;
+  margin: 0;
+}
+
+.app[data-bp='md'] .sidebar {
+  display: flex;
+  position: absolute;
+  top: 0;
+  right: 100%;
+  bottom: 0;
+  grid-area: auto;
+  width: 220px;
+}
+
+.app[data-bp='md'] .bars {
+  flex: none;
+  height: 96px;
+  min-height: 0;
+}
+
+.app[data-bp='md'] .progress {
+  gap: 16px;
+  padding: 18px;
+}
+
+.app[data-bp='md'] .ring {
+  width: 68px;
+  height: 68px;
+}
+
+/* The desktop window is shown cropped on phones; center the palette on what's visible */
+.app[data-crop] .palette {
+  left: 290px;
 }
 
 .app[data-bp='md'] .title,
@@ -698,8 +817,8 @@
   display: block;
 }
 
-.app[data-bp='md'] .list li,
-.app[data-bp='lg'] .list li {
+.app[data-bp='md'] .row,
+.app[data-bp='lg'] .row {
   grid-template-columns: 22px 1fr auto auto;
   height: 54px;
 }
@@ -719,7 +838,12 @@
   display: flex;
 }
 
-.app[data-bp='lg'] .list li {
+/* The sidebar runs to the bottom of the window, through the grid's bottom padding */
+.app[data-bp='lg']:not([data-surface='desktop']) .sidebar {
+  margin-bottom: -26px;
+}
+
+.app[data-bp='lg'] .row {
   grid-template-columns: 22px minmax(0, 1fr) 100px 30px 52px;
   height: 50px;
 }
@@ -733,7 +857,10 @@
 }
 
 /* =================================================================
-   Desktop surface: a native window, dense and keyboard-first
+   Desktop surface: a native window, dense and keyboard-first. The app
+   is clear here and the window behind paints its columns
+   (Device.module.css), so the sidebar's tone runs on up under the
+   traffic lights in one piece.
    ================================================================= */
 .app[data-surface='desktop'] {
   grid-template-columns: 220px 380px minmax(0, 1fr);
@@ -741,12 +868,12 @@
   grid-template-areas: 'sidebar header detail' 'sidebar list detail';
   gap: 0;
   padding: 0;
-  background: #ffffff;
+  background: none;
 }
 
 .app[data-surface='desktop'] .sidebar {
   display: flex;
-  background: rgb(240 241 246 / 0.92);
+  background: none;
 }
 
 .app[data-surface='desktop'] .projects {
@@ -757,6 +884,7 @@
   display: flex;
 }
 
+.app[data-surface='desktop'] .brand,
 .app[data-surface='desktop'] .progress,
 .app[data-surface='desktop'] .chart,
 .app[data-surface='desktop'] .search,
@@ -791,7 +919,7 @@
   display: none;
 }
 
-.app[data-surface='desktop'] .list li {
+.app[data-surface='desktop'] .row {
   grid-template-columns: 18px minmax(0, 1fr) auto;
   gap: 10px;
   height: 52px;
@@ -803,7 +931,7 @@
   border-top: 0;
 }
 
-.app[data-surface='desktop'] .list li[data-selected] {
+.app[data-surface='desktop'] .list li[data-selected] .row {
   background: var(--accent-soft);
 }
 

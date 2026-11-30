@@ -1,17 +1,14 @@
+/*
+ * The stage: one sticky viewport inside a track measured in beats
+ * (src/lib/beats.ts). The track is the timeline's units, one more unit for
+ * the Work sheet that slides over it, and the viewport itself.
+ */
 .stage {
   position: relative;
   z-index: 1;
-  /* 6 units of scroll plus one viewport for the sticky stage itself */
-  height: 700vh;
+  height: calc((var(--units) + 2) * 100vh);
+  height: calc((var(--units) + 1) * 100svh + 100lvh);
   background: var(--paper);
-}
-
-.marker {
-  position: absolute;
-  left: 0;
-  width: 1px;
-  height: 1px;
-  pointer-events: none;
 }
 
 .viewport {
@@ -19,13 +16,16 @@
   position: sticky;
   top: 0;
   height: 100vh;
+  /* Tall enough to run under a collapsing mobile toolbar; content is placed in the small viewport */
+  height: 100lvh;
   overflow: hidden;
   /* Daylight: a pale sky above, warm light below */
   background: linear-gradient(180deg, #eaf2ff 0%, #f5f3f0 55%, #fff1e6 100%);
   color: var(--ink);
+  transform-origin: 50% 0;
 }
 
-/* Sunlight behind the device: warm at the heart, sky at the edges */
+/* Sunlight behind the device: --sun at the heart, through the pale horizon, to --sky */
 .glow {
   position: absolute;
   top: 0;
@@ -36,16 +36,26 @@
   border-radius: 50%;
   background: radial-gradient(
     closest-side,
-    rgb(255 196 112 / 0.55),
-    rgb(255 140 110 / 0.22) 42%,
-    rgb(120 180 255 / 0.2) 68%,
+    rgb(255 194 75 / 0.45),
+    rgb(255 241 223 / 0.5) 42%,
+    rgb(142 198 255 / 0.2) 70%,
     transparent
   );
   opacity: 0;
   pointer-events: none;
 }
 
-/* ---------- The collage, on a screen that later becomes the phone ---------- */
+/* ---------- The page, which closes into the phone's screen ---------- */
+.shell {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  background: linear-gradient(150deg, #34374f 0%, #0e1022 32%, #171a32 68%, #2f3250 100%);
+  visibility: hidden;
+  pointer-events: none;
+}
+
 .screen {
   position: absolute;
   inset: 0;
@@ -54,38 +64,79 @@
   will-change: clip-path;
 }
 
+.screenSky {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  background: var(--home-sky);
+  opacity: 0;
+}
+
 .title {
   position: absolute;
-  inset: 0;
+  inset: 0 0 auto;
   z-index: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
+  height: 100vh;
+  height: 100svh;
   padding: 0 var(--gutter);
   text-align: center;
   pointer-events: none;
 }
 
+/* The display size, growing on large screens with the collage around it; no more than 8.2% of a short screen's height */
 .titleText {
   color: var(--ink);
-  font-size: clamp(34px, 0.5rem + 3.4vw, 68px);
+  font-size: var(--text-display);
+  font-size: clamp(36px, min(0.6rem + 3.4vw, 8.2svh), 88px);
   line-height: 1.02;
-  will-change: transform;
+}
+
+/* Landscape phones: a slightly lower floor, so the four pieces around the title can be drawn larger */
+.viewport[data-short] .titleText {
+  font-size: clamp(28px, min(0.6rem + 3.4vw, 8.2svh), 88px);
+}
+
+/* Two lines from 600px up; below that the title wraps on its own, balanced */
+.line {
+  display: inline;
 }
 
 .caption {
-  margin-top: clamp(14px, 2.2vh, 22px);
+  margin-top: clamp(14px, 2.2vh, 30px);
+  margin-top: clamp(14px, 2.2svh, 30px);
   color: var(--ink-2);
-  font-size: clamp(16px, 0.9rem + 0.25vw, 19px);
+  font-size: clamp(16px, 0.9rem + 0.25vw, 22px);
   font-weight: 450;
   text-wrap: balance;
 }
 
+@media (min-width: 600px) {
+  .line {
+    display: block;
+  }
+}
+
+/*
+ * ---------- The collage: above the page, so the closing screen never cuts a piece ----------
+ * Every piece sits whole on the screen, clear of the title and of each other. CSS places the pieces
+ * on larger screens and measureStage (timeline.ts) draws them at the largest unit (--u) that keeps
+ * that true; on phones it lays them out itself (--x, --y).
+ */
 .pieces {
+  /* Wide screens compose within 2:1, so an ultrawide screen doesn't scatter the pieces to its corners */
+  --box: min(100%, 200vh);
+  --box-x: calc((100% - var(--box)) / 2);
   position: absolute;
-  inset: 0;
-  z-index: 2;
+  inset: 0 0 auto;
+  z-index: 5;
+  height: 100vh;
+  height: 100svh;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -93,47 +144,88 @@
 }
 
 .piece {
+  --d: 1;
   position: absolute;
-  width: calc(var(--w) * var(--u) * 1px);
-  height: calc(var(--h) * var(--u) * 1px);
+  width: calc(var(--w) * var(--u) * var(--d) * 1px);
+  height: calc(var(--h) * var(--u) * var(--d) * 1px);
+}
+
+/*
+ * The pieces and the device get their own layers only while the scroll moves (timeline.ts sets data-moving), so at
+ * rest they're drawn sharp at the scale they rest at.
+ */
+.viewport[data-moving] .piece,
+.viewport[data-moving] [data-device] {
   will-change: transform;
 }
 
 .pieceScale {
+  position: relative;
   width: calc(var(--w) * 1px);
   height: calc(var(--h) * 1px);
-  transform: scale(var(--u));
+  transform: scale(calc(var(--u) * var(--d)));
   transform-origin: 0 0;
 }
 
-/* Wide screens: framed around the title, nothing crossing it */
+/* A piece that sits this layout out. Its box stays measurable and its name stays in the list. */
+.piece[data-off] .pieceScale {
+  visibility: hidden;
+}
+
+.pieceIcon {
+  position: absolute;
+  top: 0;
+  left: calc((var(--w) - var(--h)) / 2 * 1px);
+  line-height: 0;
+  opacity: 0;
+}
+
+/* The plain tile a card clears to as it closes into its icon: the icon's color (--tile). timeline.ts tweens --plain. */
+.pieceScale > :first-child::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--tile);
+  opacity: var(--plain, 0);
+  pointer-events: none;
+}
+
+/* Wide screens: arranged around the title, with depth */
 .piece[data-id='american'] {
-  left: 4.5%;
+  left: calc(var(--box-x) + 0.04 * var(--box));
   top: 10%;
 }
 
 .piece[data-id='fred'] {
-  left: 35%;
-  top: 7.5%;
+  --d: 1.08;
+  left: calc(var(--box-x) + 0.31 * var(--box));
+  /* Clear of the page's Island on short screens */
+  top: max(9.5%, 64px);
 }
 
 .piece[data-id='henri'] {
-  right: 4.5%;
-  top: 13%;
+  --d: 1.05;
+  right: calc(var(--box-x) + 0.04 * var(--box));
+  top: 14%;
 }
 
 .piece[data-id='bilfinger'] {
-  left: 3.5%;
-  top: 63%;
+  --piece-shadow: 0 0 0 0.5px rgb(21 22 26 / 0.08), 0 24px 48px -18px rgb(30 40 80 / 0.16);
+  left: calc(var(--box-x) + 0.04 * var(--box));
+  /* Below the caption, however tall the title runs (--below-title is measured in timeline.ts) */
+  top: max(62%, var(--below-title, 0px));
 }
 
 .piece[data-id='consumer'] {
-  left: 38%;
+  left: calc(var(--box-x) + 0.44 * var(--box));
   bottom: 5.5%;
 }
 
 .piece[data-id='taxact'] {
-  right: 9%;
+  --d: 0.88;
+  --piece-shadow: 0 0 0 0.5px rgb(21 22 26 / 0.08), 0 24px 48px -18px rgb(30 40 80 / 0.16);
+  right: calc(var(--box-x) + 0.09 * var(--box));
   bottom: 13%;
 }
 
@@ -142,13 +234,22 @@
   position: absolute;
   z-index: 4;
   top: 0;
-  bottom: 0;
   left: var(--gutter);
   display: flex;
   flex-direction: column;
   justify-content: center;
   width: min(400px, 27vw);
+  height: 100vh;
+  height: 100svh;
   pointer-events: none;
+}
+
+/*
+ * Past 1920px wide, the captions keep to a centered 1920px composition, beside the device rather than at the screen's
+ * edge. measureStage reads their offsetLeft as the gutter, so the browser and desktop frames follow.
+ */
+.viewport[data-layout='side'] .captions {
+  left: max(var(--gutter), calc(50% - 960px + var(--gutter)));
 }
 
 .labels {
@@ -163,7 +264,6 @@
   font-weight: 600;
   letter-spacing: -0.032em;
   line-height: 1.08;
-  opacity: 0;
 }
 
 .bodies {
@@ -174,14 +274,25 @@
 .body {
   grid-area: 1 / 1;
   max-width: 32ch;
+  color: var(--ink-2);
   font-size: 18px;
   line-height: 1.5;
   text-wrap: pretty;
-  opacity: 0;
-  color: var(--ink-2);
 }
 
-/* ---------- Ruler: the browser's size while it resizes ---------- */
+/* The timeline reveals these. They start hidden only when scripts run (html[data-js] is set before first paint). */
+:global(html[data-js]) .label,
+:global(html[data-js]) .body {
+  opacity: 0;
+}
+
+/* Until the stage has measured the screen, the captions and pieces wait unseen, so nothing shifts as they take their places */
+:global(html[data-js]) .viewport:not([data-layout]) .captions,
+:global(html[data-js]) .viewport:not([data-layout]) .pieces {
+  visibility: hidden;
+}
+
+/* ---------- Ruler: the browser's width while it resizes ---------- */
 .ruler {
   position: absolute;
   top: 0;
@@ -217,17 +328,43 @@
   right: 0;
 }
 
+/* Breakpoints, marked where the frame's edges will be at 600 and 900 */
+.tick {
+  position: absolute;
+  top: 6px;
+  left: 0;
+  width: 1px;
+  height: 9px;
+  background: rgb(21 22 26 / 0.28);
+}
+
+.tick span {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  color: var(--ink-3);
+  font-family: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, monospace;
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+  transform: translateX(-50%);
+}
+
+/*
+ * Opaque and cool, like the sky behind it, so neither the line nor a passing tick shows through. Centered on
+ * what's on screen of the ruler (timeline.ts).
+ */
 .rulerLabel {
   position: absolute;
   top: 0;
-  left: 50%;
+  left: var(--chip-x, 50%);
   display: inline-flex;
   align-items: center;
   gap: 8px;
   height: 20px;
-  padding: 0 4px 0 10px;
+  padding: 0 3px 0 10px;
   border-radius: 6px;
-  background: #f3f3f1;
+  background: #f6f9fd;
+  box-shadow: 0 0 0 0.5px rgb(21 22 26 / 0.1);
   color: var(--ink-2);
   font-family: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, monospace;
   font-size: 11px;
@@ -236,139 +373,272 @@
   transform: translateX(-50%);
 }
 
+/* Inset 3px on every side, its corners concentric with the label's */
 .rulerLabel b {
-  padding: 1px 6px;
-  border-radius: 4px;
+  padding: 0 6px;
+  border-radius: 3px;
   background: var(--azure-soft);
   color: var(--azure-deep);
   font-weight: 600;
+  line-height: 14px;
 }
 
-/* ---------- Stacked layout: captions on top, device below ---------- */
-@media (max-width: 1099px) {
-  .viewport {
-    --u: 0.8;
-  }
+/* ---------- The keyboard shortcut, pressed under the desktop window ---------- */
+.keycap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 30px;
+  padding: 0 11px;
+  border-radius: 8px;
+  background: rgb(255 255 255 / 0.94);
+  box-shadow:
+    0 0 0 0.5px rgb(21 22 26 / 0.16),
+    0 1.5px 0 rgb(21 22 26 / 0.14),
+    0 10px 20px -10px rgb(30 40 80 / 0.35);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: 14px;
+  font-weight: 600;
+  translate: -50% 0;
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
 
-  .captions {
-    top: 76px;
-    bottom: auto;
-    left: var(--gutter);
-    right: var(--gutter);
-    width: auto;
-    align-items: center;
-    text-align: center;
-  }
+.keycap span {
+  font-size: 15px;
+  font-weight: 500;
+}
 
-  .labels {
-    display: flex;
-    gap: 22px;
-  }
+/* Dims the stage while the Work sheet slides over it */
+.dim {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  background: #0a1022;
+  opacity: 0;
+  pointer-events: none;
+}
 
-  .label {
-    font-size: 22px;
-  }
+/* ---------- Stacked layouts: captions on top, the device below them ---------- */
+.viewport[data-layout='stacked'] .captions,
+.viewport[data-layout='phone'] .captions {
+  top: 76px;
+  right: var(--gutter);
+  width: auto;
+  height: auto;
+  align-items: center;
+  justify-content: flex-start;
+  text-align: center;
+}
 
-  .bodies {
-    margin-top: 10px;
-    justify-items: center;
-  }
+.viewport[data-layout='stacked'] .labels,
+.viewport[data-layout='phone'] .labels {
+  display: flex;
+  gap: 22px;
+}
 
-  .body {
-    max-width: 44ch;
-    font-size: 15.5px;
-  }
+.viewport[data-layout='stacked'] .label {
+  font-size: 22px;
+}
 
-  .piece[data-id='american'] {
-    left: 4%;
-    top: 9%;
-  }
+.viewport[data-layout='stacked'] .bodies,
+.viewport[data-layout='phone'] .bodies {
+  margin-top: 10px;
+  justify-items: center;
+}
 
-  .piece[data-id='fred'] {
-    left: auto;
-    right: 4%;
-    top: 9%;
-  }
+.viewport[data-layout='stacked'] .body {
+  max-width: 44ch;
+  font-size: 15.5px;
+}
 
-  .piece[data-id='henri'] {
-    right: auto;
-    left: 34%;
-    top: 11%;
-  }
+.viewport[data-layout='stacked'] .piece[data-id='american'] {
+  left: 4%;
+  top: 9%;
+}
 
-  .piece[data-id='bilfinger'] {
-    left: 3%;
-    top: auto;
-    bottom: 7%;
-  }
+.viewport[data-layout='stacked'] .piece[data-id='fred'] {
+  --d: 1;
+  left: auto;
+  right: 4%;
+  top: 9%;
+}
 
-  .piece[data-id='consumer'] {
-    left: auto;
-    right: 3%;
-    bottom: 7%;
-  }
+.viewport[data-layout='stacked'] .piece[data-id='henri'] {
+  --d: 1;
+  right: auto;
+  left: 34%;
+  top: 11%;
+}
 
-  .piece[data-id='taxact'] {
-    right: auto;
-    left: 42%;
-    bottom: 4%;
+.viewport[data-layout='stacked'] .piece[data-id='bilfinger'] {
+  left: 3%;
+  top: auto;
+  bottom: 7%;
+}
+
+.viewport[data-layout='stacked'] .piece[data-id='consumer'] {
+  left: auto;
+  right: 3%;
+  bottom: 7%;
+}
+
+.viewport[data-layout='stacked'] .piece[data-id='taxact'] {
+  --d: 1;
+  right: auto;
+  left: 42%;
+  bottom: 4%;
+}
+
+/* Portrait tablets: two bands around the title instead of one row at each edge */
+.viewport[data-layout='stacked'][data-orient='portrait'] .piece[data-id='american'] {
+  left: 5%;
+  top: 9%;
+}
+
+.viewport[data-layout='stacked'][data-orient='portrait'] .piece[data-id='henri'] {
+  left: auto;
+  right: 4%;
+  top: 15%;
+}
+
+.viewport[data-layout='stacked'][data-orient='portrait'] .piece[data-id='fred'] {
+  left: 14%;
+  right: auto;
+  top: 23.5%;
+}
+
+.viewport[data-layout='stacked'][data-orient='portrait'] .piece[data-id='bilfinger'] {
+  left: 3%;
+  bottom: 21.5%;
+}
+
+.viewport[data-layout='stacked'][data-orient='portrait'] .piece[data-id='consumer'] {
+  right: 3%;
+  bottom: 7%;
+}
+
+.viewport[data-layout='stacked'][data-orient='portrait'] .piece[data-id='taxact'] {
+  left: 29%;
+  bottom: 5%;
+}
+
+/* Landscape phones: four pieces in the corners around the title, a narrower caption column, and no room for the ruler */
+.viewport[data-short] .piece[data-id='fred'] .pieceScale,
+.viewport[data-short] .piece[data-id='consumer'] .pieceScale {
+  visibility: hidden;
+}
+
+.viewport[data-short] .piece[data-id='american'] {
+  left: 3%;
+  top: 6%;
+}
+
+.viewport[data-short] .piece[data-id='henri'] {
+  --d: 1;
+  right: 3%;
+  top: 9%;
+}
+
+.viewport[data-short] .piece[data-id='bilfinger'] {
+  left: 3%;
+  top: auto;
+  bottom: 6%;
+}
+
+.viewport[data-short] .piece[data-id='taxact'] {
+  --d: 1;
+  right: 6%;
+  bottom: 7%;
+}
+
+.viewport[data-short] .captions {
+  width: min(320px, 30vw);
+}
+
+.viewport[data-short] .label {
+  font-size: 26px;
+}
+
+.viewport[data-short] .body {
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.viewport[data-short] .ruler {
+  display: none;
+}
+
+/* ---------- Phones: measureStage lays the pieces out above and below the title ---------- */
+.viewport[data-layout='phone'] .captions {
+  top: 72px;
+}
+
+.viewport[data-layout='phone'] .labels {
+  gap: 16px;
+}
+
+.viewport[data-layout='phone'] .label {
+  font-size: 20px;
+}
+
+.viewport[data-layout='phone'] .body {
+  max-width: 36ch;
+  font-size: 14.5px;
+}
+
+.viewport[data-layout='phone'] .piece {
+  --d: 1;
+  top: var(--y);
+  right: auto;
+  bottom: auto;
+  left: var(--x);
+}
+
+/* On phones the frame runs off the right edge past md: its 900 marks would sit on the left edge and off screen */
+.viewport[data-layout='phone'] .tick[data-tick='900'] {
+  display: none;
+}
+
+/*
+ * ---------- Without scripts: the stage reads as a page ----------
+ * The title, then each surface with its paragraph, then the Work sheet. The track the timeline needs
+ * collapses, and only the drawn collage stays, where it fits as drawn.
+ */
+:global(html:not([data-js])) .stage {
+  height: auto;
+  /* Below the lock screen, which overlaps the stage's first screen; then room for the Work sheet, which overlaps its last */
+  padding: 100vh 0 100vh;
+  padding: 100vh 0 100svh;
+}
+
+:global(html:not([data-js])) .viewport {
+  position: relative;
+  height: auto;
+  background: var(--paper);
+}
+
+:global(html:not([data-js])) .screen,
+:global(html:not([data-js])) .title {
+  position: relative;
+}
+
+:global(html:not([data-js])) .pieces {
+  display: none;
+}
+
+@media (min-width: 1400px) and (min-height: 880px) and (orientation: landscape) {
+  :global(html:not([data-js])) .pieces {
+    display: block;
   }
 }
 
-@media (max-width: 759px) {
-  .viewport {
-    --u: 0.46;
-  }
-
-  .captions {
-    top: 72px;
-  }
-
-  .labels {
-    gap: 16px;
-  }
-
-  .label {
-    font-size: 20px;
-  }
-
-  .body {
-    max-width: 36ch;
-    font-size: 14.5px;
-  }
-
-  .piece[data-id='american'] {
-    left: 4%;
-    top: 9%;
-  }
-
-  .piece[data-id='henri'] {
-    left: auto;
-    right: 4%;
-    top: 9%;
-  }
-
-  .piece[data-id='fred'] {
-    left: 26%;
-    right: auto;
-    top: 22%;
-  }
-
-  .piece[data-id='bilfinger'] {
-    left: 4%;
-    top: auto;
-    bottom: 20%;
-  }
-
-  .piece[data-id='taxact'] {
-    left: auto;
-    right: 8%;
-    bottom: 22%;
-  }
-
-  .piece[data-id='consumer'] {
-    left: auto;
-    right: 4%;
-    bottom: 4%;
-  }
+:global(html:not([data-js])) .captions {
+  display: none;
 }

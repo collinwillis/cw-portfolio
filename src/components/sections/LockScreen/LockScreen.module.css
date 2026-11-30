@@ -1,5 +1,15 @@
-/* A Mac lock screen. The stage sits underneath and shows through as it dissolves. */
+/*
+ * A Mac lock screen over the stage. It starts in the page's flow (a full
+ * screen with a negative margin, so it adds no height). Once its timeline is
+ * built, html[data-motion] makes it a fixed layer the scroll unlocks, with no
+ * layout shift.
+ */
 .lock {
+  /* The date and time's type, which also sizes the room beside them */
+  --date-size: clamp(16px, 0.8rem + 0.4vw, 21px);
+  --clock-size: clamp(84px, 7vw + 34px, 164px);
+  /* Half the widest date and time ('Wednesday, 04 September', '06:06'): what sits beside them clears this */
+  --clock-half: max(6.5 * var(--date-size), 1.36 * var(--clock-size));
   position: relative;
   z-index: 2;
   height: 100vh;
@@ -7,12 +17,30 @@
   overflow: hidden;
   color: var(--white);
   /* Shown until the live wallpaper paints, and wherever WebGL is unavailable */
-  background:
-    radial-gradient(30% 34% at 102% 64%, #ff7b5f, transparent 70%),
-    radial-gradient(40% 40% at 96% 96%, #ffc351, transparent 70%),
-    radial-gradient(34% 34% at 80% 68%, #fff1df, transparent 70%),
-    radial-gradient(55% 55% at 4% 62%, #88c6ff, transparent 70%),
-    linear-gradient(180deg, #1b57de 0%, #3588ff 62%, #3a8cff 100%);
+  background: var(--daybreak);
+  /* Never seen under the sky; forced colors drop gradients, and this keeps the layer opaque there */
+  background-color: #2a6ae6;
+}
+
+:global(html[data-motion]) .lock {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  /* The large viewport: nothing moves when a mobile toolbar collapses */
+  height: 100vh;
+  height: 100lvh;
+  margin: 0;
+}
+
+/* A link to a section never paints the lock screen (src/lib/arrive.ts): until the lock's timeline takes over, the
+   layer is a plain cover in the color of the section the page lands on, paper for Work and the sky for Contact */
+:global(html[data-arrive]:not([data-motion])) .lock > * {
+  visibility: hidden;
+}
+
+:global(html[data-arrive='work']:not([data-motion])) .lock {
+  background: var(--paper);
 }
 
 .wallpaper {
@@ -35,6 +63,53 @@
   opacity: 1;
 }
 
+/* Unlocking during the fade-in: the sunrise is the live sky's, so it shows in full */
+.lock[data-unlocking] .canvas {
+  transition: none;
+}
+
+/*
+ * The sunrise without WebGL, drawn the way the live sky draws it (Wallpaper.tsx): a front of light moves
+ * out from the sun at an even pace, brightening the sky in its own colors, and paper follows behind it.
+ * The unlock fades the light in, then moves the front (--bloom, 0 to 1) from 0.3 screen heights behind the
+ * sun to 0.35 past the farthest corner, which this gradient's 100% reaches: paper covers every screen at
+ * the cut. Its box is the screen, so the screen's edges are the only edges it has.
+ */
+@property --bloom {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+
+.bloom {
+  --sun: 100% 96%;
+  --front: calc((100% + 65vh) * var(--bloom) - 30vh);
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  /* Paper, then white at 0.65 (pale blue over the sky, cream over the sun), then the sky. Each edge is a
+     smoothstep sampled at quarters, like the CSS sky's: 0.35 screen heights for paper, 0.5 for the light. */
+  /* prettier-ignore */
+  background: radial-gradient(circle at var(--sun),
+    var(--paper) calc(var(--front) - 35vh), rgb(247 246 243 / 0.945) calc(var(--front) - 26.25vh),
+    rgb(250 249 247 / 0.825) calc(var(--front) - 17.5vh), rgb(253 253 252 / 0.705) calc(var(--front) - 8.75vh),
+    rgb(255 255 255 / 0.65) var(--front), rgb(255 255 255 / 0.548) calc(var(--front) + 12.5vh),
+    rgb(255 255 255 / 0.325) calc(var(--front) + 25vh), rgb(255 255 255 / 0.102) calc(var(--front) + 37.5vh),
+    rgb(255 255 255 / 0) calc(var(--front) + 50vh));
+  pointer-events: none;
+}
+
+.wallpaper:has([data-ready]) .bloom {
+  display: none;
+}
+
+/* In portrait the sun sits beyond the right edge, halfway down */
+@media (orientation: portrait) {
+  .bloom {
+    --sun: 122% 50%;
+  }
+}
+
 .grain {
   position: absolute;
   inset: 0;
@@ -42,6 +117,13 @@
   opacity: 0.06;
   mix-blend-mode: overlay;
   pointer-events: none;
+}
+
+/* Forced colors leave the live sky painting under the system palette: the layer's own color shows instead */
+@media (forced-colors: active) {
+  .canvas {
+    display: none;
+  }
 }
 
 /* ---------- Date and time ---------- */
@@ -52,112 +134,92 @@
   flex-direction: column;
   align-items: center;
   padding-top: clamp(64px, 9vh, 100px);
+  /* The shade runs on past the clock and fades out, so it never ends on an edge */
+  padding-bottom: 56px;
   text-align: center;
   font-family: var(--font-ui);
-  /* A soft blue shadow keeps white type legible on the bright parts of the sky */
-  text-shadow: 0 1px 28px rgb(18 52 140 / 0.24);
+  /* The top of the sky deepens a little behind the date and time, the way a phone keeps its
+     clock legible, and leaves with them on unlock */
+  background: linear-gradient(180deg, rgb(12 38 140 / 0.2), rgb(12 38 140 / 0.16) 62%, rgb(12 38 140 / 0));
+  text-shadow: var(--halo-sky);
 }
 
 .date {
-  color: rgb(255 255 255 / 0.92);
-  font-size: clamp(16px, 0.8rem + 0.4vw, 21px);
+  /* Painted over the clock below it, whose text backplate in forced colors would otherwise cover the descenders */
+  position: relative;
+  z-index: 1;
+  min-height: 1.3em;
+  color: var(--white);
+  font-size: var(--date-size);
   font-weight: 600;
   letter-spacing: 0.005em;
-  animation: rise 1s var(--ease-out) 0.1s backwards;
 }
 
 .clock {
+  min-height: 1em;
   margin-top: 2px;
   color: rgb(255 255 255 / 0.96);
-  font-size: clamp(84px, 7vw + 34px, 164px);
+  font-size: var(--clock-size);
   font-weight: 600;
-  font-variant-numeric: tabular-nums;
+  /* The time changes once a minute, so proportional figures cost nothing and keep it centered */
+  font-variant-numeric: proportional-nums;
   letter-spacing: -0.02em;
   line-height: 1;
-  animation: rise 1.1s var(--ease-out) 0.18s backwards;
 }
 
-.date:not([data-ready]),
-.clock:not([data-ready]) {
-  visibility: hidden;
-}
-
-/* ---------- Notifications, where a Mac shows them ---------- */
+/* ---------- Notifications ---------- */
+/*
+ * Where a Mac shows them: top right. The stack takes only the room beside
+ * the date and time, so it never reaches over them, and since they're always
+ * wider than the Island, it clears the Island too.
+ */
 .banners {
+  /* Read by each banner; the unlock fades it to 0 */
+  --fade: 1;
   position: absolute;
   top: 14px;
-  right: 14px;
+  right: max(14px, env(safe-area-inset-right));
   z-index: 2;
+  width: min(356px, calc(50% - var(--clock-half) - 24px - max(14px, env(safe-area-inset-right))));
 }
 
 /* ---------- Account ---------- */
+@property --aside {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 1;
+}
+
 .account {
+  /* The unlock fades the account through this, so each frosted element fades itself */
+  --fade: 1;
   position: absolute;
   left: 0;
   right: 0;
+  /* Above the small viewport's foot, so a mobile toolbar never covers it (the lock is as tall as the large one).
+     The same in the page's flow and as the fixed layer, so it doesn't move when the timeline takes over. */
   bottom: clamp(44px, 8vh, 92px);
+  bottom: calc(100lvh - 100svh + clamp(44px, 8svh, 92px));
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
-}
-
-/* Entrance on the children; the container is what the scroll animates */
-.account > * {
-  animation: rise 1.1s var(--ease-out) backwards;
-}
-
-.account > :nth-child(1) {
-  animation-delay: 0.45s;
-}
-
-.account > :nth-child(2) {
-  animation-delay: 0.55s;
-}
-
-.account > :nth-child(3) {
-  animation-delay: 0.65s;
+  transition: --aside 0.3s var(--ease-out);
 }
 
 .avatar {
-  display: grid;
-  place-items: center;
-  width: 76px;
-  height: 76px;
-  border-radius: 50%;
-  object-fit: cover;
-  /* The monogram a Mac shows for an account without a photo */
-  background: linear-gradient(180deg, #a9afba 0%, #808692 100%);
-  color: var(--white);
-  font-family: ui-rounded, var(--font-ui);
-  font-size: 30px;
-  font-weight: 600;
-  letter-spacing: 0.01em;
-  box-shadow:
-    0 0 0 1px rgb(255 255 255 / 0.28),
-    0 12px 32px -10px rgb(10 30 90 / 0.45);
-}
-
-.identity {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  margin-top: 12px;
-  font-family: var(--font-ui);
-  text-shadow: 0 1px 20px rgb(18 52 140 / 0.3);
+  flex-shrink: 0;
+  opacity: calc(var(--fade) * var(--aside, 1));
 }
 
 .name {
+  margin-top: 12px;
+  font-family: var(--font-ui);
   font-size: 16px;
   font-weight: 650;
   letter-spacing: -0.005em;
-}
-
-.role {
-  margin-top: 1px;
-  color: rgb(255 255 255 / 0.82);
-  font-size: 13px;
-  font-weight: 500;
+  text-shadow: 0 1px 20px rgb(18 52 140 / 0.3);
+  opacity: calc(var(--fade) * var(--aside, 1));
 }
 
 .field {
@@ -165,30 +227,55 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  width: 224px;
+  min-width: 224px;
   height: 34px;
   margin-top: 16px;
   padding: 0 5px 0 15px;
   border: 0;
   border-radius: 17px;
-  background: rgb(255 255 255 / 0.2);
+  /* Forced colors draw this, where the glass has no fill */
+  outline: 1px solid transparent;
+  /* Dark glass, so the label reads on any part of the sky */
+  background: rgb(12 30 80 / 0.28);
   -webkit-backdrop-filter: blur(20px) saturate(1.4);
   backdrop-filter: blur(20px) saturate(1.4);
-  box-shadow: inset 0 0 0 0.5px rgb(255 255 255 / 0.4);
-  color: rgb(255 255 255 / 0.86);
+  box-shadow: inset 0 0 0 0.5px rgb(255 255 255 / 0.3);
+  color: rgb(255 255 255 / 0.92);
   font-family: var(--font-ui);
   font-size: 13.5px;
+  font-weight: 400;
+  opacity: var(--fade);
   cursor: pointer;
-  transition: background-color 0.25s var(--ease-out);
+  transition:
+    background-color 0.25s var(--ease-out),
+    scale 0.12s var(--ease-out);
 }
 
-.field:hover {
-  background: rgb(255 255 255 / 0.28);
+.field:active {
+  scale: 0.98;
 }
 
 .field:focus-visible {
-  outline-color: var(--white);
+  outline: 2px solid var(--white);
+  outline-offset: 2px;
   border-radius: 17px;
+  box-shadow:
+    inset 0 0 0 0.5px rgb(255 255 255 / 0.3),
+    var(--ring-sky);
+}
+
+.touchLabel {
+  display: none;
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .pointerLabel {
+    display: none;
+  }
+
+  .touchLabel {
+    display: inline;
+  }
 }
 
 .go {
@@ -197,40 +284,177 @@
   width: 24px;
   height: 24px;
   border-radius: 50%;
-  background: rgb(255 255 255 / 0.3);
-  color: var(--white);
-  transition: transform 0.35s var(--ease-spring);
+  background: rgb(255 255 255 / 0.9);
+  color: var(--azure-deep);
+  transition: translate 0.35s var(--ease-spring);
 }
 
-.field:hover .go {
-  transform: translateX(2px);
+@media (hover: hover) {
+  .field:hover {
+    background: rgb(12 30 80 / 0.36);
+  }
+
+  .field:hover .go {
+    translate: 2px 0;
+  }
+}
+
+/* ---------- Entrance, once the time is written (data-ready) ---------- */
+/* The entrance owns these elements' own opacity and translate; the unlock moves the account and
+   sets --fade, so neither ever reads the other's values. */
+.lock[data-ready] .date {
+  animation: rise 1s var(--ease-out) 0.1s backwards;
+}
+
+.lock[data-ready] .clock {
+  animation: rise 1.1s var(--ease-out) 0.18s backwards;
+}
+
+.lock[data-ready] .avatar {
+  animation: rise 1.1s var(--ease-out) 0.45s backwards;
+}
+
+.lock[data-ready] .name {
+  animation: rise 1.1s var(--ease-out) 0.55s backwards;
+}
+
+.lock[data-ready] .field {
+  animation: rise 1.1s var(--ease-out) 0.65s backwards;
 }
 
 @keyframes rise {
   from {
     opacity: 0;
-    transform: translateY(14px);
+    translate: 0 14px;
     filter: blur(8px);
   }
 }
 
-/* Phones: notifications sit under the clock, the way iOS shows them */
+/* Reduced motion: no rise. The lock screen fades in as one, and the live sky still fades in over the CSS sky
+   as it does with motion, since the two differ around the sun (important, over the global reduced-motion rule) */
+@media (prefers-reduced-motion: reduce) {
+  .lock[data-ready] :is(.date, .clock, .avatar, .name, .field) {
+    animation: appear 0.8s var(--ease-out) 0.1s backwards !important;
+  }
+
+  .canvas {
+    transition: opacity 1.4s var(--ease-out) !important;
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Phones and portrait tablets: notifications sit under the clock, the way iOS and iPadOS show them */
+@media (orientation: portrait) and (max-width: 1100px), (max-width: 760px) {
+  .banners {
+    top: clamp(228px, 31vh, 300px);
+    top: clamp(228px, 31svh, 300px);
+    left: 16px;
+    right: 16px;
+    width: auto;
+    display: flex;
+    justify-content: center;
+  }
+}
+
+/*
+ * Shorter screens there: the open stack reaches the account, so the picture
+ * and name step aside for it, leaving the unlock field. (Where the open stack
+ * would reach the field too, it doesn't open: NotificationStack.module.css.)
+ */
+@media (orientation: portrait) and (max-width: 1100px) and (min-height: 521px) and (max-height: 790px),
+  (max-width: 760px) and (min-height: 521px) and (max-height: 790px) {
+  .lock:has([data-banners] [data-open]) .account {
+    --aside: 0;
+  }
+}
+
 @media (max-width: 760px) {
   .clockBlock {
     padding-top: 84px;
   }
+}
 
-  .banners {
-    top: clamp(228px, 31vh, 300px);
-    left: 16px;
-    right: 16px;
-    display: flex;
-    justify-content: center;
+/*
+ * Short portrait screens (a small phone, a narrow window zoomed in): the clock comes up under the Island and
+ * shrinks toward the landscape phones' size, and the stack keeps to the middle of the room between the clock
+ * and the account. Under 500px tall there's no room for it there: the time and the account stand alone.
+ */
+@media (orientation: portrait) and (max-height: 560px) {
+  .lock {
+    --clock-size: clamp(64px, 25svh - 56px, 84px);
   }
 
-  .avatar {
-    width: 64px;
-    height: 64px;
-    font-size: 25px;
+  .clockBlock {
+    padding-top: clamp(64px, 25svh - 56px, 84px);
+  }
+
+  /* Halfway between the clock's foot (50svh - 85px) and the avatar (100svh - 207px), less half the stack */
+  .banners {
+    top: min(228px, 75svh - 186px);
+  }
+}
+
+@media (orientation: portrait) and (max-height: 500px) {
+  .banners {
+    display: none;
+  }
+}
+
+/* Landscape phones: a smaller clock, the newest banner beside the date, and the account in one row */
+@media (orientation: landscape) and (max-height: 520px) {
+  .lock {
+    --clock-size: clamp(64px, 12vh, 96px);
+  }
+
+  /* Clear of the Island */
+  .clockBlock {
+    padding-top: 58px;
+  }
+
+  /* Level with the date, in the room beside it */
+  .banners {
+    top: 58px;
+    left: auto;
+    right: max(14px, env(safe-area-inset-right));
+    display: block;
+    width: min(290px, calc(50% - var(--clock-half) - 16px - max(14px, env(safe-area-inset-right))));
+  }
+
+  .account {
+    flex-direction: row;
+    justify-content: center;
+    gap: 14px;
+    bottom: 24px;
+    bottom: calc(100lvh - 100svh + 24px);
+  }
+
+  .name,
+  .field {
+    margin-top: 0;
+  }
+}
+
+/* Under 636px there's no room beside the date for a banner that reads, title and all: the time and the account
+   stand alone */
+@media (orientation: landscape) and (max-height: 520px) and (max-width: 635px) {
+  .banners {
+    display: none;
+  }
+}
+
+/*
+ * Under 448px wide (a window zoomed far in) the row has no room for the picture and the name, nor has the
+ * column under the clock on a portrait screen under 380px tall: the field stands alone
+ */
+@media (orientation: landscape) and (max-height: 520px) and (max-width: 447px),
+  (orientation: portrait) and (max-height: 379px) {
+  .avatar,
+  .name {
+    display: none;
   }
 }

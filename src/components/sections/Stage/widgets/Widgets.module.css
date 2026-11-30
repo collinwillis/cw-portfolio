@@ -13,16 +13,21 @@
   height: 100%;
   overflow: hidden;
   color: var(--fg);
+  /* The platform's Regular, not the page's in-between 420 */
   font-family: var(--font-ui);
   font-size: 13px;
+  font-weight: 400;
   line-height: 1.25;
   letter-spacing: -0.01em;
   background: #ffffff;
-  box-shadow:
+  /* Pieces further back in the collage set a softer --piece-shadow */
+  box-shadow: var(
+    --piece-shadow,
     0 0 0 0.5px rgb(21 22 26 / 0.08),
     0 1px 2px rgb(21 22 26 / 0.05),
     0 16px 32px -14px rgb(30 40 80 / 0.2),
-    0 40px 80px -40px rgb(30 40 80 / 0.18);
+    0 40px 80px -40px rgb(30 40 80 / 0.18)
+  );
 }
 
 /* ---------- iOS widgets ---------- */
@@ -45,8 +50,7 @@
   --fg-2: rgb(255 255 255 / 0.68);
   --line: rgb(255 255 255 / 0.18);
   background:
-    radial-gradient(130% 120% at 0% 0%, #2f63d6 0%, transparent 60%),
-    linear-gradient(170deg, #1a3478 0%, #10214f 100%);
+    radial-gradient(130% 120% at 0% 0%, #2f63d6 0%, transparent 60%), linear-gradient(170deg, #1a3478 0%, #10214f 100%);
 }
 
 .header {
@@ -311,8 +315,9 @@
   font-weight: 600;
 }
 
+/* The step and the terms share the card's spare room evenly */
 .stepLabel {
-  margin-top: 14px;
+  margin-top: auto;
   color: var(--fg-2);
   font-size: 12px;
 }

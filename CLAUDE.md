@@ -4,56 +4,130 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-Collin Willis's portfolio: a single scroll-driven page built with Next.js 15 (App Router), React 19, TypeScript, GSAP (ScrollTrigger, Flip) and Lenis. The concept: the page opens on a Mac lock screen, dissolves into a collage of the work, and then follows one small app from a phone to a browser window to a desktop window, before a quiet tools section and a contact section that closes under the same sky the page opened on.
+Collin Willis's portfolio: a single scroll-driven page built with Next.js 16 (App Router), React 19, TypeScript, GSAP (ScrollTrigger) and Lenis. The concept, "one device, one morning, no seams":
 
-Tone rules for this site: let the work speak. Collin's name is never the loudest thing on screen, copy is plain and specific, and nothing boasts. No résumé lines: no current employer or job title on the page, no "about me" statement; clients appear only as their products in the work.
+1. The page opens on a Mac lock screen under a live daybreak sky.
+2. Scrolling unlocks it as a sunrise that blooms into a clean paper page.
+3. Pieces of the real work fly in and rest.
+4. The page closes into a phone, and one small demo app is followed from the phone to a browser to a Mac.
+5. A quiet index of the work slides up as a sheet.
+6. The page ends on a conversation under the same sky, with a Lock screen control that locks the page again.
+
+Tone rules for this site: let the work speak. Collin's name is never the loudest thing on screen, copy is plain and specific, and nothing boasts. No résumé lines: no current employer or job title on the page, no "about me" statement; clients appear only as their products in the work. Never claim more than the work shows: the demo app is introduced as made for this page.
 
 ## Commands
 
 ```bash
-npm run dev          # Start dev server with Turbopack
+npm run dev          # Start the dev server (Turbopack)
 npm run build        # Build for production
-npm run start        # Start production server
-npm run lint         # Run ESLint
+npm run start        # Start the production server
+npm run lint         # Run ESLint (eslint .)
 ```
 
-npm is the package manager (package-lock.json).
+npm is the package manager (package-lock.json). `next.config.ts` sets `agentRules: false`, so `next dev` never writes an AGENTS.md (this file holds the agent notes). It also allows this Mac's own network addresses as dev origins, so a phone on the same Wi-Fi opening the Network URL gets live reload instead of a page that reloads itself every 45 seconds.
+
+A build on Vercel or CI, previews included, links to the real site (`meta.url` in `site.ts`, https://www.collinwillis.dev, where Vercel sends the bare domain); `NEXT_PUBLIC_SITE_URL` overrides it. A local build uses localhost.
+
+In development, `window.__stage` exposes the stage's timelines (`tl`, `tapOpen`, `swipe`, `palette`), `morph` and `apply`. A capture script can scroll to a beat and pause a gesture at an exact time (e.g. `__stage.swipe.pause(0.4)`).
 
 ## Architecture
 
-- `app/layout.tsx` – Mona Sans (variable, with width axis) via `next/font`, metadata, `SmoothScroll` provider and the `Island` nav.
-- `app/page.tsx` – composes the sections in order.
-- `app/globals.css` – design tokens (daybreak palette: azure, sky, sun, coral, paper, ink), type scale, `.display` headline style, reduced-motion rule.
-- `src/content/site.ts` – **all copy, links, clients, notifications, tools**. Edit words here, not in components.
-- `src/lib/gsap.ts` – registers ScrollTrigger and Flip once; import `gsap`, `Flip`, `ScrollTrigger` from here.
-- `src/lib/hooks.ts` – `useIsoLayoutEffect`, `usePrefersReducedMotion`, `useNow`, `formatClock`, `formatLockDate`.
-- `src/components/SmoothScroll.tsx` – Lenis driven by GSAP's ticker; Lenis scroll events call `ScrollTrigger.update`.
-- `src/components/Island/` – the only chrome: a Dynamic Island pill that opens into the section menu.
-- `src/components/ui/AppIcon.tsx` – app-icon tile for a brand (logo or glyph), plus the `today` demo app.
+- `app/layout.tsx` – Mona Sans (variable, with width axis) via `next/font`, metadata (canonical, Open Graph, Twitter) from `src/lib/url.ts`, Person JSON-LD, the `SmoothScroll` provider and the `Island` nav, and in `<head>` the arrival script (`ARRIVE_SCRIPT`, `src/lib/arrive.ts`). `<html>` suppresses hydration warnings because inline scripts set attributes on it first.
+- `app/page.tsx` – composes the sections in order. It also renders the visually hidden `<h1>` and, right after the lock screen, the inline script that paints the visitor's time before hydration (`LOCK_READY_SCRIPT`). That script first sets `html[data-js]`: CSS hides what scripts will animate in only under it, so without JavaScript the page reads in order.
+- `app/opengraph-image.tsx`, `twitter-image.tsx`, `apple-icon.tsx`, `icon.svg`, `favicon.ico`, `robots.ts`, `sitemap.ts` – link previews and icons.
+- `app/not-found.tsx` – any unknown address: one plain line on paper (`site.ts` `notFoundPage`) and a plain link back to the start (a full load, so the story sets itself up). It sets the theme color to paper and drops the canonical link. Its styles are in `app/globals.css` (`.not-found`), not a CSS module: Next preloads a root not-found page's own stylesheet on every page, where it goes unused and logs a warning. The Island's menu links are real URLs (`/#work`, `/#contact`): on the story they jump, elsewhere they load the home page at the section.
+- `app/globals.css` – design tokens and base styles:
+  - the daybreak palette, `--teal`, `--ring-sky` (two-tone focus ring on the sky), `--halo-sky` (the shadow that keeps white type legible on the sky)
+  - `--daybreak` (the CSS sky: landscape plus a portrait variant; the fallback under the live wallpaper and the jump veil)
+  - `--home-sky` (the phone's home screen, percentages only)
+  - type scale, the `.display` headline style and the reduced-motion rule (animations a hair long and undelayed, transitions zero: a tiny transition would turn every style change into one; an entrance that should still arrive asks for its own fade, as the lock screen's does)
+  - Tailwind's preflight (reset) and nothing else from Tailwind
+  - the not-found page's styles (see `app/not-found.tsx`)
+- `src/content/site.ts` – **all copy, links, clients, notifications, the work index, nav and metadata**, including the words only screen readers hear (`a11y`), the demo app's name (`stage.app`) and the address its browser shows (`stage.address`). Edit words here, not in components. Empty values (email, links, avatar, built lines) render nothing.
+- `src/lib/`
+  - `beats.ts` – **the beat sheet**: `STAGE_UNITS`, every `BEAT` time (and `BEAT.workHold`, the Work sheet's rest), and `unitPx()` (1 unit = 100svh of scroll). The lock screen, stage, nav and jump helper all read timing from here.
+  - `gsap.ts` – registers ScrollTrigger once; import `gsap`, `ScrollTrigger` from here.
+  - `clock.ts` – the visitor's clock, following their 12/24-hour cycle. Shared by server and client code, so the inline script and React format time identically.
+  - `arrive.ts` – `ARRIVE_SCRIPT`, inline in `<head>`, so it runs before anything is painted. A fresh navigation to a section (`/#work`, `/#contact`: the not-found page's menu, a shared link) sets `html[data-arrive]` and starts the browser's bar in that section's color. Until the lock's timeline takes over (`html[data-motion]`), CSS then paints what the page lands on: the Island with its name, and in place of the lock screen a plain cover in the section's color (paper for Work, the sky for Contact). A reload or a step through history restores the visitor's own place, so only a navigation entry of type `navigate` counts.
+  - `hooks.ts` – `useIsoLayoutEffect`, `usePrefersReducedMotion`, and `useNow` (ticks on the minute, so every clock on the page turns over together).
+  - `jump.ts` – navigation:
+    - `jumpTo` cuts long jumps behind a veil in the destination's color, so the story never fast-forwards, and finds the destination again at the cut. Short hops glide. Focus lands on the destination.
+    - `unlock()` is the one long animated scroll on the page. Under reduced motion it is a long jump like any other: the page cuts to the collage behind the paper veil.
+    - Keyboard focus moved while a glide plays takes over from it, as a wheel or a touch does. Moved onto the page or into the open menu, it stops the glide where the page is; moved to the Island's pill, the glide plays on and leaves focus there.
+    - The Work sheet's hold is a rest, with nothing to watch on the way somewhere else: a glide crosses it in one frame, and a jump's length leaves it out.
+    - A glide (the unlock, a short hop) survives a resize or rotation: `place.ts` reads it with `glideInFlight()` before moving the page, then carries it on to its end in the new layout at the pace it had, and focus still lands. A wheel, a touch or a jump that took over is never resumed.
+    - `relock()` jumps to the top and replays the lock screen's entrance.
+  - `place.ts` – keeps the visitor's place in the story when the viewport changes (a window resized, a phone rotated), and owns refresh-on-resize: ScrollTrigger's own resize refresh is off while it runs. Inside the Work sheet's hold it keeps how far through the hold the visitor is. Every other refresh (Work's height, fonts, load) goes through `refreshInPlace()`, which first handles a viewport change whose resize event hasn't arrived yet. `SmoothScroll` installs it.
+  - `island.ts` – drives the Island from the timelines (compact, docked, away) by writing straight to its element.
+    - `suspendDock(reason, on)` keeps a set of holds (`menu`, `jump`, `focus`); while any is held the Island stays at the top. The focus hold is released a frame after focus leaves, so a focus move that also moves the page never starts the Island back into the phone.
+    - `dockIsland(amount, rect, scroll, hold)` takes how far the scroll has the Island docked and how it goes between the top and the phone: it flies (`fly`), or, where text lies between them, hands off by a cross-fade (`fade`: the place it leaves fades out, then the place it reaches fades in).
+    - While island.ts draws the Island (`data-docking`, transitions off) it writes its box and `--dock`, `--row`, `--glide` and `--label`. It draws every move back into the phone itself, from what is on screen to wherever the scroll has the phone by then, so a scroll mid-move (the menu closing as the phone arrives or widens) bends the move instead of cutting it. The flight keeps the Island's spring: the name and glyph clear, then the lens glides to the camera. The flight out is the Island's own CSS spring (`data-lifting` eases `--row-h`, the registered row height the button and the lens are drawn from, to the pill's 38px, so the lens's size and place ease with the row from the first frame). When the scroll hands it back to its styles, transitions stay off for that frame, so scrubbing back is as exact as scrubbing forward.
+  - `scroll.ts` – the Lenis instance for code outside React.
+  - `theme.ts` – writes `<meta name="theme-color">` in the color of the page's top edge (`THEME`: the lock's sky, paper, Contact's sky, measured across sizes as the sky drifts). Shared by server and client (no 'use client'), so the layout's viewport takes its first color from it. `SmoothScroll` is its one owner and reads it from the scroll position: the sky until the light crosses the top edge (0.39 of the unlock on portrait screens to 0.43 on landscape ones; 0.52 under reduced motion), paper, then the sky again once Contact reaches the top. A page without Contact (not found) is paper. Before hydration, a link to a section starts it in that section's color (`src/lib/arrive.ts`).
+  - `url.ts` – the site's address (`meta.url`, or localhost locally), for metadata, robots and the sitemap (server only).
+- `src/components/SmoothScroll.tsx` – Lenis driven by GSAP's ticker; Lenis scroll events call `ScrollTrigger.update`. `anchors` is off: every in-page link goes through `jump.ts`. It also installs `keepPlace()` and owns the theme color.
+- `src/components/Island/` – the only chrome: a Dynamic Island pill that opens into the section menu. It's compact while the page is locked. It docks into the phone's own island wherever that island is drawn big enough to press: 24px tall for a mouse or trackpad (WCAG 2.5.8's minimum), 30px for a finger. That is tablets and laptops; phones, landscape phones and the smaller iPads in landscape keep it out. Beside the phone (side layouts) it flies in and out. Where the captions sit between the top and the phone (stacked and phone layouts) it flies in before they arrive, then hands off by a cross-fade, so it never crosses text. Beside a phone it doesn't dock into, it steps aside while the phone's own island shows, so there is only ever one island. It comes out to its labelled pill whenever it has keyboard focus. It steps aside as the Mac menu bar arrives, until the Work sheet covers the bar. Without scripts (`@media (scripting: none)`) it isn't shown, since its menu needs them. Nothing in it transitions until `data-live` (two frames after hydration), so the first paint is never animated. Off the story (the not-found page) it is never locked: it shows its name from the first paint. So does a link to a section (`src/lib/arrive.ts`); the lock's timeline unlocks it in the same frame it takes over.
+- `src/components/ui/`
+  - `AppIcon.tsx` – the app-icon tile for a brand (logo or glyph), plus the `today` demo app.
+  - `Avatar.tsx` – Collin's photo, or his initials on frosted glass.
 - `src/components/sections/`
-  - `LockScreen/` – a macOS lock screen: the visitor's live date and time, product notifications as banners (top-right; under the clock on phones), and the account at the bottom (avatar from `profile.avatar`, initials until then). `Wallpaper.tsx` is a raw WebGL mesh-gradient shader (capped resolution, pauses off screen), also reused behind Contact. Has `margin-bottom: -100vh` so the stage sits underneath; on scroll it holds in place and dissolves, the way a Mac unlocks.
-  - `Stage/` – the centerpiece, one sticky viewport inside a 700vh track driven by a single scrubbed timeline in `timeline.ts` (1 unit = 100vh of scroll; the phases are listed at the top of that file).
-    - `widgets/` – the collage pieces: iOS widgets, browser tabs and a desktop window.
-    - `device/Device.tsx` – one frame that is a phone, then a browser, then a desktop window. Its size, chrome and position all derive from a single `m` value (0 phone, 1 browser, 2 desktop) in `apply()`.
-    - `device/TodayApp.tsx` – the demo app. Its layout is real CSS keyed off `data-bp` (sm/md/lg from the frame width) and `data-surface` (phone/web/desktop); GSAP Flip animates blocks between layouts.
-  - `Tools/` – a sheet that slides up over the stage: grouped tool list plus a Matter.js pile of monochrome tiles that drops once the sheet has settled and falls behind the copy. Mouse drag on desktop; tap-to-flick on touch (no MouseConstraint on touch, so page scroll is never hijacked).
-  - `Contact/` – message thread over the live wallpaper; sending opens a `mailto:` with the message prefilled (needs `profile.email`).
+  - `LockScreen/` – a macOS lock screen: the visitor's live date and time, product notifications, and the account at the bottom.
+    - Notifications sit top-right beside the date and time on Mac-sized screens, under the clock on phones and portrait tablets up to 1100px, and beside the date on landscape phones, where the newest reads in up to three lines (hidden under 636px wide, where its title no longer fits). The landscape phones' layout (the account in one row) is for landscape only; under 448px wide the field stands alone in it. Short portrait screens keep the portrait layout: from 560px tall down the clock eases toward 64px and the stack sits midway between it and the account (hidden under 500px tall); under 380px tall the field stands alone.
+    - The section starts in the page's flow. Once its timeline is built, `html[data-motion]` makes it a fixed layer, so a failed script never leaves an opaque layer over the page. Before then, a link to a section never paints it (`html[data-arrive]`, `src/lib/arrive.ts`): the layer is a plain cover in that section's color. The account sits `100lvh - 100svh` above the lock's foot in both states, so a mobile toolbar never covers it and it doesn't move when the layer takes over.
+    - Scrolling unlocks it: the clock, account and banners leave, then the wallpaper's sunrise blooms to paper. From `BEAT.paper` (0.6) to `BEAT.cut` (0.7) the layer dissolves into the paper behind it while the stage title rises; the light reaches the farthest corner by the cut on every aspect ratio. Under reduced motion the lock fades to paper instead, ending at the cut.
+    - The unlock fades the account and banners through `--fade`, whose resting value is declared in CSS (a custom property GSAP sets is reverted on refresh).
+    - The entrance and the single banner arrival are CSS gated on `[data-ready]`. The inline script sets it before first paint, and `relock()` restarts it. Relocking also closes an open stack at once: NotificationStack watches `data-ready`, closes in that frame and skips the closing transitions, so the newest arrives on the closed stack with the account in place, as on first load. The newest slides in opaque from beyond the screen's edge (under the clock it rises into place, fading in), and the banner it covers clears its icon and text just before it shows, so no text reads through or beside another. Tucked banners show only their glass edge; their content comes back when the stack fans out. Under reduced motion the lock screen fades in as one, and the notifications fade in when the newest would arrive: the newest first, the older ones under it once it is opaque. The live sky still fades in over the CSS sky (1.4s, as with motion), here and behind Contact, where the header's glow fades out in step.
+    - `Wallpaper.tsx` is a raw WebGL mesh-gradient shader. It is aspect-aware, carries the sunrise through `u_unlock`, renders at a capped resolution, pauses off screen, and recovers from context loss. It is reused behind Contact, where it initializes lazily and holds a spot behind the thread's header (`holdRef`, `u_hold`; its reach is `--hold-inner`/`--hold-outer` in Contact's CSS, set on phones): there the light stays away and the blue stays deep enough for white type, wherever the sky drifts. On the lock screen nothing is held. Without WebGL, a CSS bloom (`.bloom`) carries the same sunrise. The timeline moves its front (`--bloom`, 0 to 1) on the shader's beats, the light brightens the sky in its own colors with paper behind it, and paper reaches the farthest corner at the cut. Keep it in step with the shader's front.
+  - `Stage/` – the centerpiece: one sticky viewport (100lvh, content placed in 100svh) driven by one scrubbed timeline in `timeline.ts`, whose beats are listed at the top of that file.
+    - `measureStage()` picks the layout (`side`, `stacked`, `phone`) and lays out the collage around the measured title band. On phones (under 760px) it places the pieces itself above and below the title (`--x`/`--y`; a piece a layout leaves out gets `data-off`). Elsewhere CSS places them and it finds the largest `--u` at which no piece comes within 20px of another or 24–28px of the title. Wide screens compose within 2:1 (`--box`); portrait monitors 1100px and wider stack. Without JavaScript the stage reads as a page (`html:not([data-js])` rules in `Stage.module.css`).
+    - The pieces fly in along rays from the screen's center: in reading order on side layouts, nearest the center first on phones and tablets, so none slides across one that has landed (`arrivalOrder()`, timed again on every refresh). While the collage rests it opens out from the title's center, every distance scaled by one share (`restDrift()`, 4px on average), so no gap closes. The 20px between pieces is checked on subpixel boxes.
+    - On side layouts the phone's bezel stays 12px under the page's Island wherever the Island is at the top (`UNDER_ISLAND`, 62px, the browser frame's short-screen clearance too). Past 1920px wide the captions keep to a centered 1920px composition; `measureStage()` reads their `offsetLeft` as the gutter, so the browser and desktop frames follow.
+    - Spatial moves are scrubbed. Gestures (the tap, the swipe, the command palette) are paused timelines that play at human speed when the scroll reaches their beat, never fall behind a faster scroll, and finish before their range ends. Scrolling back, they rewind quickly and keep pace the same way, so each has finished before the scroll reaches the move before it; the palette rewinds only its result and never reopens: scrolled back once it has started to close, it finishes closing, quickly, then cuts to its start. They complete if the scroll leaves forward. A load or a rebuild that lands inside a gesture's range shows its result once the scroll has it past its mark (the tap landing, the swipe's threshold, Return). Short of the mark, the gesture waits where the scroll has it and plays on from the first frame drawn.
+    - The page closes into the phone. The pieces sit above the clipped screen and close into their app icons: each card clears to a plain tile in its icon's color (`site.ts` `brands` `tile`), then closes into the icon's squircle as the logo fades in. A shell bezel grows in from the edges, and the screen wakes into `--home-sky`.
+    - `MenuBar.tsx` is the Mac menu bar, with the visitor's clock (never on phones).
+    - `widgets/` holds the collage pieces: iOS widgets, browser tabs and a desktop window. The flight's times follow the visitor's clock from the first minute the page sees (late at night, the first flight of the morning), so the lock screen's 'now' gate change is for a flight still to come.
+    - `device/Device.tsx` is one frame that is a phone, then a browser, then a desktop window. Its size, chrome and position all derive from a single `m` value (0 phone, 1 browser, 2 desktop) in `apply()`. As the phone becomes a browser, its bezel, status bar and island fade while the window's edge and shadow come in (`--chrome`), and the toolbar grows into the status bar's room (`--toolbar`, written on the window so the app reads it): the app holds still. The morph rests on the 600 and 900 breakpoints. On phones the frame fills the screen's width at md where the screen's height allows (short phones keep the phone's height), then runs past the right edge through lg to 1000, and the desktop window is shown cropped.
+    - `device/geometry.ts` holds the phone and home-screen grid that both the device and the collage landing use, and the home screen's icons and labels (from `site.ts`).
+    - `device/counts.ts` is the demo app's one source for how much is done: it writes the ring, 'N of 8', 'N left', the badge and the week. It also holds the palette's query. A number that changes rolls like an odometer, only the number itself ('N left' keeps its word still): up as it rises, down as it falls.
+    - `device/TodayApp.tsx` is the demo app. Its layout is real CSS keyed off `data-bp` (sm/md/lg from the frame width) and `data-surface` (phone/web/desktop). Its times and week follow the visitor's clock; the task times are set by the first minute the page sees each day, so they never move while someone watches. The week waits for the visitor's day before it draws, like the date and times. A breakpoint crossed while someone watches plays a switch (`play()` in timeline.ts):
+      - A block on screen in both layouts glides from where it was: a FLIP measured from the window's corner. The header's parts glide on their own, and the title is drawn from its old size.
+      - A card grows into its new size where it would otherwise reach over a block still on screen.
+      - The tab bar and the sidebar slide out and in at the window's edges; md keeps both just outside it.
+      - A block only one layout shows fades out where it was, under everything, or fades in once the blocks gliding through its place have left.
+      - A load, a rebuild or a refresh (a resize) lands on its layout at rest. Nothing is left on a block's style once it lands.
+  - `Work/` – a quiet index of the products (`site.ts` `work`) and a "Built with" list, presented as a sheet: it slides over the stage, which recedes, rests with its last row on screen for `BEAT.workHold` (0.3u: `--hold` on the section, room in `.work::after`), and recedes in turn when Contact slides over it. Keyboard focus landing in the index while the sheet is still sliding finishes the slide, so the sheet covers the stage and the menu bar and the Island is back; a click never moves the page.
+  - `Contact/` – a conversation over the live wallpaper. Sending opens a `mailto:` with the message prefilled and offers to copy the address; it needs `profile.email`. The footer's Lock screen control calls `relock()`. After a send, the sky deepens behind the status line (`.receipt::before`), so it holds 4.5:1 wherever the sun's light drifts. On phones the header reads through the live sky's hold, not a glow laid over it. Until the live sky is drawn (no WebGL, or while it fades in), a soft deep-blue glow behind the header covers the CSS sky and fades out with the canvas. Under 360px tall the time steps aside and the gaps close up, so the title stays clear of the Island with the profile links set.
 
 ## Animation conventions
 
-- Scroll animations are GSAP timelines with `scrollTrigger.scrub`, built inside `gsap.context()` in a layout effect and reverted on cleanup.
+- Scroll animations are GSAP timelines with `scrollTrigger.scrub: true` (Lenis already smooths), built inside `gsap.context()` in a layout effect and reverted on cleanup. Tweens that callbacks start (FLIPs, the done count) run outside the context (`untracked`), or they pile up in it.
+- Timing lives in `src/lib/beats.ts`. Every scene comes to rest (a hold) before the next one moves; one hero move per chapter, and everything else is a short fade or a cut.
 - Use CSS `position: sticky` for pinned sections (no ScrollTrigger `pin`), so nothing reflows.
 - Staggered `fromTo` tweens only pre-render their first target: set starting states with `gsap.set()` and tween with `.to()`.
-- Don't put a CSS animation and a GSAP tween on the same element and property; CSS entrance animations use `animation-fill-mode: backwards`.
-- Derive complex state from one tweened number (like the device's `m`) so scrubbing backwards is exact.
+- In a timeline, a `fromTo` draws its start state as soon as it is created: one that follows another tween on the same element needs `immediateRender: false`.
+- Every tween that could meet a CSS entrance states where it starts (`fromTo`). Don't put a CSS animation and a GSAP tween on the same element and property; CSS entrance animations use `animation-fill-mode: backwards`.
+- A custom property set with `gsap.set()` is reverted on refresh: give it a default in CSS instead.
+- Derive complex state from one tweened number (like the device's `m`, or a clip's `k`) so scrubbing backwards is exact. Browsers shorten `inset()` strings when sides match, which breaks string interpolation: tween a number and write the clip by hand.
+- State that gestures change (the done count) is derived from which gesture timelines have passed their mark, never toggled by callbacks, so it is correct in either direction and after jumps.
 - Cross-fading text never overlaps: the old copy clears before the new copy arrives.
 - Viewport-dependent geometry is re-measured on ScrollTrigger's `refreshInit` and used through function-based tween values with `invalidateOnRefresh: true`.
-- Every animated section respects `prefers-reduced-motion` (fades instead of movement, a static wallpaper frame, stepped device morphs, no physics).
+- Fade frosted elements (backdrop-filter) themselves, never an ancestor, or the blur drops out mid-fade.
+- GSAP measures an element that isn't rendered (`display: none`) by moving it to `<html>` and back before its next element sibling. Don't tween hidden elements (`counts.ts` writes them directly), and give an inline element GSAP animates an element after it, not loose text.
+- Nothing keeps a layer at rest: the stage promotes the pieces and the device (`will-change: transform`) only while the scroll moves (`data-moving` on the viewport, off 180ms after the last update), and the pieces tween with 2D transforms (`force3D: false`), so on 1x screens they're drawn sharp at the scale they rest at. Nothing inside the device is composited at rest either: no backdrop-filter (the home screen's Search pill is tinted, not frosted), and no endless opacity or transform animation (the palette's caret blinks by visibility).
+- A refresh reverts the scrubbed timeline and renders it again without callbacks, so whatever an `onUpdate` writes (the screen's clip, the device, the pieces' clips) is written again in `onRefresh`.
+- Stop a tween you may replace outright: `tween.kill()`, or `killTweensOf(el)` with no properties. A GSAP tween stripped of all its properties before its first frame waits forever. Tweens that share an element clear their own properties when they land (`onComplete`), not with `clearProps`, which `overwrite` treats as a property they share.
+- `@property` registrations are global, whatever stylesheet declares them: give a registered property a name nothing else uses (`--line` is the hairline color token).
+- Every animated section respects `prefers-reduced-motion`:
+  - fades instead of movement, and no sunrise (the lock fades to paper)
+  - a dip into the phone (the collage clears, then the phone fades in), and device switches under their own captions, behind a dip the ruler and the menu bar share (phones show the browser at md)
+  - gestures shown as their result, and no Island docking (beside the phone, it steps aside while the phone's own island shows)
+  - immediate jumps, and 'Scroll to unlock' is one (the veil still fades, driven by GSAP, since the global rule zeroes CSS transitions)
 
 ## Styling
 
-- CSS Modules per component; Tailwind v4 is imported for its reset only.
-- Daybreak palette: azure sky with warm coral and gold light, on paper and ink. Azure is the one color for actions. No violet: in gradients, blue meets warm through a pale horizon tone, never directly (RGB blends of blue and warm turn purple). Client brand colors only appear inside their own product UI.
-- Two voices: Mona Sans for Collin's words, the system UI font (`--font-ui`) for product UI (lock screen chrome, widgets, the phone, the demo app).
+- CSS Modules per component; Tailwind v4 is imported for its preflight (reset) only.
+- Daybreak palette: azure sky with warm coral and gold light, on paper and ink. Azure is the one color for actions. No violet: in gradients, blue meets warm through the pale horizon tone (#fff1df), never directly (RGB blends of blue and warm turn mauve). Client brand colors only appear inside their own product UI.
+- Two voices: Mona Sans for Collin's words, the system UI font (`--font-ui`) for product UI (lock screen chrome, widgets, the phone, the demo app, the menu bar).
+- Hover styles live inside `@media (hover: hover)`; touch targets get press states. Forced colors keep every control's shape (transparent outlines) and every layer opaque.
 - Path alias `@/*` maps to the repo root (e.g. `@/src/lib/gsap`).
-- Prettier: 120 char width, single quotes, 2-space indent, no trailing commas.
+- Prettier (`.prettierrc`): 120 columns, single quotes, 2-space indent, ES5 trailing commas, arrow parens omitted where possible.

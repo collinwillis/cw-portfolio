@@ -1,24 +1,26 @@
-/* A sheet that slides up over the tools, opening onto the same sky as the lock screen */
+/* The last sheet: it slides up over the work and ends the page under the sky it opened on */
 .contact {
+  /* A sent message: halfway from azure to azure-deep, the brightest azure white type still reads on */
+  --sent: #266ae7;
+  /* iMessage's tail, drawn once and mirrored for sent messages */
+  --tail: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M7 0H20V5A15 15 0 0 1 5 20H0V19.54A10 10 0 0 0 7 10Z'/%3E%3C/svg%3E");
   position: relative;
-  z-index: 3;
+  z-index: 4;
   isolation: isolate;
   display: flex;
   flex-direction: column;
   align-items: center;
-  min-height: 100vh;
-  margin-top: -40px;
-  padding: clamp(112px, 17vh, 196px) var(--gutter) 28px;
+  min-height: 100svh;
+  margin-top: -100svh;
+  padding: clamp(112px, 15.5svh, 180px) var(--gutter) max(18px, env(safe-area-inset-bottom));
   overflow: hidden;
   border-radius: 40px 40px 0 0;
-  background:
-    radial-gradient(30% 34% at 102% 64%, #ff7b5f, transparent 70%),
-    radial-gradient(40% 40% at 96% 96%, #ffc351, transparent 70%),
-    radial-gradient(34% 34% at 80% 68%, #fff1df, transparent 70%),
-    radial-gradient(55% 55% at 4% 62%, #88c6ff, transparent 70%),
-    linear-gradient(180deg, #1b57de 0%, #3588ff 62%, #3a8cff 100%);
+  /* The tuned CSS sky shows while the live one fades in, and wherever WebGL is unavailable. The color
+     under it only shows in forced colors, which drop gradients: it keeps the sheet opaque there. */
+  background: var(--daybreak);
+  background-color: #2a6ae6;
   color: var(--white);
-  box-shadow: 0 -24px 60px -24px rgb(30 40 80 / 0.3);
+  box-shadow: 0 -18px 48px -24px rgb(20 36 80 / 0.24);
 }
 
 .wallpaper {
@@ -36,6 +38,15 @@
   opacity: 1;
 }
 
+/* Reduced motion: the live sky still fades in over the CSS sky as it does with motion, and the header's glow
+   fades out with it, since the two skies differ (important, over the global reduced-motion rule) */
+@media (prefers-reduced-motion: reduce) {
+  .wallpaper,
+  .contact:has(> .wallpaper[data-ready]) .header::before {
+    transition: opacity 1.4s var(--ease-out) !important;
+  }
+}
+
 .grain {
   position: absolute;
   inset: 0;
@@ -46,33 +57,60 @@
   pointer-events: none;
 }
 
-.body {
+/* Where the lock screen's clock stood */
+.title {
+  max-width: 14em;
+  margin-bottom: clamp(40px, 8svh, 88px);
+  font-size: var(--text-display);
+  text-align: center;
+  text-shadow:
+    0 1px 3px rgb(10 30 100 / 0.25),
+    0 2px 18px rgb(12 40 130 / 0.34);
+}
+
+/* ---------- The thread: where the lock screen's account stood ---------- */
+.thread {
+  display: flex;
+  flex-direction: column;
+  width: min(480px, 100%);
+  margin-top: auto;
+  font-family: var(--font-ui);
+  font-weight: 400;
+}
+
+/* Avatar, name and the time the conversation starts */
+.header {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
-  width: 100%;
-  margin-block: auto;
 }
 
-.title {
-  font-size: clamp(36px, 0.6rem + 3.4vw, 68px);
-  text-align: center;
-  text-shadow: 0 2px 40px rgb(18 52 140 / 0.28);
+/* The initials sit on frosted glass, a step lighter than the sky; the halo keeps them as legible as the name */
+.avatar {
+  text-shadow: var(--halo-sky);
 }
 
-.thread {
-  width: min(500px, 100%);
-  margin-top: clamp(44px, 7vh, 72px);
-  font-family: var(--font-ui);
+/* The name and the time are full white: on a tall phone a reply lifts them toward the sun's light,
+   where anything dimmer falls under 4.5:1 */
+.name {
+  margin-top: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 16px;
+  text-shadow: var(--halo-sky);
 }
 
 .timestamp {
-  min-height: 1.4em;
-  margin-bottom: 12px;
-  color: rgb(255 255 255 / 0.78);
+  margin-top: 18px;
   font-size: 12px;
+  line-height: 16px;
   text-align: center;
-  text-shadow: 0 1px 12px rgb(18 52 140 / 0.3);
+  text-shadow: var(--halo-sky);
+}
+
+.timestamp:not([data-ready]) {
+  visibility: hidden;
 }
 
 .timestamp b {
@@ -82,181 +120,453 @@
 .messages {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  margin: 0;
+  gap: 2px;
+  margin: 8px 0 0;
   padding: 0;
   list-style: none;
 }
 
-.incoming,
-.outgoing {
-  max-width: 80%;
-  padding: 10px 15px;
-  border-radius: 20px;
+.bubble {
+  position: relative;
+  max-width: min(78%, 24em);
+  padding: 8px 14px;
+  border-radius: 18px;
+  /* Invisible, except in forced colors, where the fill is gone and this keeps the bubble's shape */
+  outline: 1px solid transparent;
+  outline-offset: -1px;
   font-size: 17px;
-  line-height: 1.32;
-  letter-spacing: -0.01em;
+  line-height: 22px;
+  letter-spacing: -0.012em;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
 }
 
-.incoming {
+/* Received: near white, with a touch of the sky in it */
+.them {
   align-self: flex-start;
-  border-bottom-left-radius: 6px;
-  background: rgb(255 255 255 / 0.9);
-  -webkit-backdrop-filter: blur(24px) saturate(1.6);
-  backdrop-filter: blur(24px) saturate(1.6);
+  background: #f4f8ff;
   color: var(--ink);
-  box-shadow: 0 10px 30px -14px rgb(18 52 140 / 0.45);
+  transform-origin: 0 100%;
 }
 
-.outgoing {
+.me {
+  z-index: 1;
   align-self: flex-end;
-  margin-top: 8px;
-  border-bottom-right-radius: 6px;
-  background: var(--azure);
+  background: var(--sent);
   color: var(--white);
-  box-shadow: 0 10px 30px -14px rgb(18 52 140 / 0.55);
-  animation: send 0.5s var(--ease-spring) backwards;
-  transform-origin: 100% 100%;
 }
 
+.them + .me {
+  margin-top: 8px;
+}
+
+.bubble[data-tail]::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: -7px;
+  width: 20px;
+  height: 20px;
+  background: inherit;
+  -webkit-mask: var(--tail) no-repeat;
+  mask: var(--tail) no-repeat;
+}
+
+.me[data-tail]::after {
+  right: -7px;
+  left: auto;
+  transform: scaleX(-1);
+}
+
+/* The tail carries the bubble's bottom edge, so the corner it grows from is square */
+.them[data-tail] {
+  border-bottom-left-radius: 0;
+}
+
+.me[data-tail]:not([data-flying]) {
+  border-bottom-right-radius: 0;
+}
+
+/* The tail joins once the message lands; in flight its fill is still turning azure */
+.me[data-flying]::after {
+  visibility: hidden;
+}
+
+/* A status line in the gap above the composer, centered where the sky is deepest. Full white, like the
+   time: at 12px, anything dimmer falls under 4.5:1 where a short phone's sky is lighter. */
 .receipt {
-  margin-top: 6px;
-  color: rgb(255 255 255 / 0.8);
+  position: relative;
+  min-height: 16px;
+  margin: 4px 0 6px;
   font-size: 12px;
-  text-align: right;
+  line-height: 16px;
+  text-align: center;
+  text-shadow: var(--halo-sky);
 }
 
+/* After a send the line can sit where the sun's light drifts in from the right, which takes its end under 4.5:1 at
+   some moments of the drift. The sky deepens behind it in its own deepest blue, the way it does behind the name on
+   a phone; on the deep blue the line usually rests on, it changes nothing. */
+.receipt::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: -1;
+  width: 340px;
+  height: 88px;
+  translate: -50% -50%;
+  background: radial-gradient(closest-side, rgb(23 77 209 / 0.8), rgb(23 77 209 / 0.76) 65%, rgb(23 77 209 / 0));
+  opacity: 0;
+  transition: opacity 0.3s var(--ease-out);
+  pointer-events: none;
+}
+
+.receipt[data-active]::before {
+  opacity: 1;
+}
+
+/* Until the first send there's no status, so the thread rests closer to the composer, on deeper blue */
+.receipt:not([data-active]) {
+  min-height: 0;
+  margin: 0 0 14px;
+}
+
+/* A text button whose width holds steady while its label changes */
+.copy {
+  position: relative;
+  display: inline-grid;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--white);
+  font: inherit;
+  font-weight: 600;
+  text-align: start;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+  /* The browser's own styles take a button's text-shadow away: it keeps its line's halo */
+  text-shadow: inherit;
+  cursor: pointer;
+}
+
+.copy > span {
+  grid-area: 1 / 1;
+}
+
+.copy > span:not([data-shown]) {
+  visibility: hidden;
+}
+
+/* A taller target than the line it sits on */
+.copy::before {
+  content: '';
+  position: absolute;
+  inset: -12px -8px;
+}
+
+/* ---------- Composer ---------- */
 .composer {
+  --hint: 1;
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-top: 20px;
-  padding: 4px 4px 4px 16px;
-  border-radius: 24px;
-  background: rgb(255 255 255 / 0.2);
-  -webkit-backdrop-filter: blur(24px) saturate(1.5);
-  backdrop-filter: blur(24px) saturate(1.5);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.4);
-  transition:
-    box-shadow 0.2s var(--ease-out),
-    background-color 0.2s var(--ease-out);
+  height: 44px;
+  padding: 0 6px 0 16px;
+  border-radius: 22px;
+  background: rgb(12 30 80 / 0.28);
+  -webkit-backdrop-filter: blur(20px) saturate(1.3);
+  backdrop-filter: blur(20px) saturate(1.3);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.2);
+  /* The composer's edge in forced colors, which drop its fill and its hairline */
+  outline: 1px solid transparent;
 }
 
-.composer:focus-within {
-  background: rgb(255 255 255 / 0.28);
-  box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.85);
+.composer:has(.input:focus-visible) {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.2),
+    var(--ring-sky);
 }
 
 .input {
   flex: 1;
   min-width: 0;
-  height: 36px;
+  height: 32px;
+  padding: 0;
   border: 0;
   background: transparent;
   color: var(--white);
+  caret-color: var(--white);
   font: inherit;
   font-size: 17px;
-  outline: none;
+  letter-spacing: -0.012em;
+}
+
+/* The ring goes around the whole composer where :has() works, around the field otherwise */
+.input:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 4px;
+}
+
+@supports selector(:has(*)) {
+  .input:focus-visible {
+    outline: none;
+  }
 }
 
 .input::placeholder {
-  color: rgb(255 255 255 / 0.75);
+  color: rgb(255 255 255 / calc(0.8 * var(--hint)));
+  opacity: 1;
 }
 
 .send {
+  position: relative;
   display: grid;
-  place-items: center;
   flex-shrink: 0;
+  place-items: center;
   width: 32px;
   height: 32px;
   border: 0;
   border-radius: 50%;
+  /* The circle's edge in forced colors, which drop its fill */
+  outline: 1px solid transparent;
   background: var(--white);
   color: var(--azure);
   cursor: pointer;
-  transition:
-    opacity 0.2s,
-    transform 0.3s var(--ease-spring);
+  transition: transform 0.1s var(--ease-out);
+}
+
+/* A 44px target around the 32px button */
+.send::before {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+}
+
+.send:active:not(:disabled) {
+  transform: scale(0.92);
 }
 
 .send:disabled {
-  background: rgb(255 255 255 / 0.3);
-  color: rgb(255 255 255 / 0.8);
+  background: rgb(255 255 255 / 0.2);
+  color: rgb(255 255 255 / 0.7);
   cursor: default;
 }
 
-.send:not(:disabled):hover {
-  transform: scale(1.06);
+.send:focus-visible {
+  border-radius: 50%;
 }
 
 .send:focus-visible,
-.top:focus-visible,
-.links a:focus-visible {
-  outline-color: var(--white);
+.copy:focus-visible,
+.links a:focus-visible,
+.relock:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+  box-shadow: var(--ring-sky);
 }
 
+/* ---------- Links: each only when it's set in site.ts ---------- */
 .links {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
-  gap: 24px;
-  margin: 32px 0 0;
+  gap: 8px 20px;
+  margin: 16px 0 0;
   padding: 0;
   list-style: none;
+  font-size: 13px;
+  line-height: 18px;
 }
 
 .links a {
-  color: rgb(255 255 255 / 0.9);
-  font-family: var(--font-voice);
-  font-size: 15px;
-  font-weight: 500;
-  text-decoration: none;
-  transition: color 0.2s;
-}
-
-.links a:hover {
-  color: var(--white);
-}
-
-.footer {
-  display: flex;
+  position: relative;
+  display: inline-flex;
   align-items: center;
-  justify-content: space-between;
-  width: 100%;
-  padding-top: 72px;
-  color: rgb(255 255 255 / 0.82);
-  font-size: var(--text-sm);
-  text-shadow: 0 1px 12px rgb(18 52 140 / 0.3);
+  gap: 3px;
+  padding: 2px;
+  color: rgb(255 255 255 / 0.92);
+  text-decoration: none;
+  text-shadow: var(--halo-sky);
 }
 
-.top {
-  padding: 8px 0;
+/* 30px targets on a 22px line: rows stay close, so the links lift the thread as little as they can */
+.links a::after {
+  content: '';
+  position: absolute;
+  inset: -4px -6px;
+}
+
+.arrow {
+  width: 10px;
+  height: 10px;
+}
+
+/* ---------- Footer: one line on the cool side of the sky ---------- */
+.footer {
+  margin-top: 26px;
+  color: rgb(255 255 255 / 0.92);
+  font-family: var(--font-ui);
+  font-weight: 400;
+  font-size: 13px;
+  line-height: 18px;
+  text-align: center;
+  text-shadow: var(--halo-sky);
+}
+
+.dot {
+  margin-inline: 8px;
+}
+
+.relock {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin: -8px -4px;
+  padding: 8px 4px;
   border: 0;
   background: none;
   color: inherit;
   font: inherit;
   cursor: pointer;
-  transition: color 0.2s;
 }
 
-.top:hover {
-  color: var(--white);
+.relock svg {
+  flex-shrink: 0;
 }
 
-@keyframes send {
-  from {
-    opacity: 0;
-    transform: translateY(12px) scale(0.94);
+@media (hover: hover) {
+  .send:not(:disabled):hover {
+    background: var(--azure-soft);
+  }
+
+  .copy:hover,
+  .links a:hover,
+  .relock:hover {
+    color: var(--white);
+  }
+
+  .links a:hover,
+  .relock:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
   }
 }
 
-@media (max-width: 760px) {
+@media (max-width: 759px) {
   .contact {
-    margin-top: -28px;
+    padding-top: clamp(96px, 13svh, 120px);
     border-radius: 28px 28px 0 0;
   }
 
+  /* On a tall phone the sun's band comes down to the header once the links or a reply lift it. The live sky
+     keeps its light this far across from the header's center, and its blue deep enough there (Wallpaper.tsx),
+     so the name and the time read wherever it drifts. Nothing is laid over the sky, so nothing reads as a shape. */
+  .header {
+    --hold-inner: 72px;
+    --hold-outer: 220px;
+  }
+
+  /* Until the live sky is drawn (no WebGL, or the moment it fades in) the CSS sky shows, a lighter blue there:
+     it deepens behind the header in its own deepest blue instead, tall and soft like the hold, and steps back
+     as the live sky comes in */
+  .header::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    z-index: -1;
+    width: 400px;
+    height: 600px;
+    translate: -50% -50%;
+    /* prettier-ignore */
+    background: radial-gradient(closest-side, rgb(23 77 209 / 0.5), rgb(23 77 209 / 0.48) 25%,
+      rgb(23 77 209 / 0.4) 45%, rgb(23 77 209 / 0.26) 63%, rgb(23 77 209 / 0.12) 78%, rgb(23 77 209 / 0.035) 90%,
+      rgb(23 77 209 / 0));
+    pointer-events: none;
+  }
+
+  .contact:has(> .wallpaper[data-ready]) .header::before {
+    opacity: 0;
+    transition: opacity 1.4s var(--ease-out);
+  }
+}
+
+/* The address takes its own line, so the profiles share the next one instead of one wrapping alone */
+@media (max-width: 520px) {
+  .address {
+    flex-basis: 100%;
+    text-align: center;
+  }
+}
+
+/* Short screens (a phone on its side, a zoomed-in window): the thread and its title fit on one screen,
+   with the title clear of the Island. The account steps aside; the first message says who it is. */
+@media (max-height: 520px) {
+  .contact {
+    padding-top: 64px;
+  }
+
+  .title {
+    margin-bottom: 14px;
+  }
+
+  .avatar,
+  .name {
+    display: none;
+  }
+
+  .timestamp {
+    margin-top: 0;
+  }
+
   .footer {
-    flex-direction: column-reverse;
-    gap: 8px;
+    margin-top: 12px;
+  }
+}
+
+/* Shorter still (a small phone on its side): the time steps aside too and the gaps close up, so the title
+   stays clear of the Island with the profile links set */
+@media (max-height: 359px) {
+  .contact {
+    padding-bottom: max(12px, env(safe-area-inset-bottom));
+  }
+
+  .title {
+    margin-bottom: 10px;
+  }
+
+  .timestamp {
+    display: none;
+  }
+
+  .messages {
+    margin-top: 0;
+  }
+
+  .receipt:not([data-active]) {
+    margin-bottom: 10px;
+  }
+
+  .links {
+    margin-top: 10px;
+  }
+
+  .footer {
+    margin-top: 8px;
+  }
+}
+
+/* Forced colors leave a canvas painting under the system's colors, so the live sky and its grain step
+   aside; the sheet's own color takes the system's background */
+@media (forced-colors: active) {
+  .wallpaper,
+  .grain {
+    display: none;
   }
 }

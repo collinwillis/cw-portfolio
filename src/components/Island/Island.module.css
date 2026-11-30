@@ -1,3 +1,19 @@
+/* While src/lib/island.ts draws the Island (docked, or moving to or from the dock), it writes --dock (how far the
+   pill's hairline and shadow have gone), --row (the button's row), --glide (the lens's way to the camera) and --label
+   (how much the name and glyph show). --docked follows --glide and --row-h follows --row; they're registered, so
+   they can transition when the Island lifts out. */
+@property --docked {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+@property --row-h {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 38px;
+}
+
 .bar {
   position: fixed;
   inset: 0 0 auto;
@@ -8,9 +24,18 @@
   pointer-events: none;
 }
 
+/* The menu opens with scripts; without them the Island would be a button that does nothing, so it isn't shown */
+@media (scripting: none) {
+  .bar {
+    display: none;
+  }
+}
+
 .island {
   --open-h: 280px;
   position: relative;
+  /* Docked, the lens is sized and placed against the island (container units) */
+  container-type: size;
   width: 176px;
   height: 38px;
   border-radius: 19px;
@@ -18,14 +43,68 @@
   color: var(--white);
   overflow: hidden;
   pointer-events: auto;
-  /* A hairline keeps the pill visible on the night sections */
+  /* A hairline keeps the pill visible on the night sections. Docked, it's the phone's own hardware: no hairline, no shadow. */
   box-shadow:
-    inset 0 0 0 1px rgb(255 255 255 / 0.08),
-    0 12px 32px -14px rgb(0 0 0 / 0.55);
+    inset 0 0 0 1px rgb(255 255 255 / calc(0.08 * (1 - var(--dock, 0)))),
+    0 12px 32px -14px rgb(0 0 0 / calc(0.55 * (1 - var(--dock, 0))));
+  /* Invisible, except in forced colors, where it draws the pill's edge */
+  outline: 1px solid transparent;
+  outline-offset: -1px;
   transition:
     width 0.6s var(--ease-spring),
     height 0.6s var(--ease-spring),
-    border-radius 0.6s var(--ease-out);
+    border-radius 0.6s var(--ease-out),
+    transform 0.6s var(--ease-spring),
+    opacity 0.3s var(--ease-out),
+    scale 0.15s var(--ease-out);
+}
+
+/* Docked, it's the phone's hardware, which doesn't swell under the pointer */
+@media (hover: hover) {
+  .island:not([data-open], [data-docking]):hover {
+    scale: 1.02;
+  }
+}
+
+.island:has(.button:active) {
+  scale: 0.97;
+}
+
+/* Nothing transitions until the page is live (Island.tsx sets data-live): the first paint is already in place */
+.island:not([data-live]),
+.island:not([data-live]) * {
+  transition: none;
+}
+
+/* Compact while the lock screen is up: the name arrives with the page */
+.island[data-locked] {
+  width: 104px;
+}
+
+.island[data-locked] .name {
+  opacity: 0;
+  transition-delay: 0s;
+}
+
+/* A link to a section lands past the lock screen (src/lib/arrive.ts): the name shows from the first paint, until the
+   lock's timeline takes over (html[data-motion]), which unlocks the Island in the same frame */
+:global(html[data-arrive]:not([data-motion])) .island[data-locked] {
+  width: 176px;
+}
+
+:global(html[data-arrive]:not([data-motion])) .island[data-locked] .name {
+  opacity: 1;
+}
+
+/* Out of the way under the Mac's menu bar; keyboard focus, or a menu it opened, brings it back */
+.island[data-away] {
+  transform: translateY(-64px);
+  opacity: 0;
+}
+
+.island[data-away]:is(:focus-within, [data-open]) {
+  transform: none;
+  opacity: 1;
 }
 
 .island[data-open] {
@@ -35,41 +114,87 @@
 }
 
 .button {
+  --docked: var(--glide, 0);
+  --row-h: var(--row, 38px);
   display: flex;
   align-items: center;
   gap: 10px;
   width: 100%;
-  height: 38px;
+  /* A 38px row at the top of the Island. Never taller than the island, and in the phone it's the whole
+     island, so the lens sits on the island's center line and the focus ring fits inside it. */
+  height: min(100cqh, var(--row-h));
   padding: 0 15px 0 13px;
   border: 0;
   background: none;
   color: inherit;
   font: inherit;
   cursor: pointer;
+  /* Lifting out of the phone, the lens comes back a beat after the Island sets off */
+  transition: --docked 0.45s var(--ease-out) 0.1s;
+}
+
+/* Lifting out of the phone to open the menu, the lens is back in its place before the name returns */
+.island[data-open] .button {
+  transition: --docked 0.24s linear;
+}
+
+/* Lifting out of the phone (data-lifting, src/lib/island.ts), the row eases from the phone's island to the pill's
+   38px rather than jumping to it before the Island moves. The lens's size and its way to the camera are drawn from
+   the same --row-h, so they ease with it from the first frame. */
+.island[data-lifting] .button {
+  transition:
+    --docked 0.45s var(--ease-out) 0.1s,
+    --row-h 0.3s var(--ease-out);
+}
+
+.island[data-lifting][data-open] .button {
+  transition:
+    --docked 0.24s linear,
+    --row-h 0.3s var(--ease-out);
+}
+
+/* island.ts is drawing the Island (src/lib/island.ts): it draws every frame exactly, so nothing transitions */
+.island[data-docking],
+.island[data-docking] :is(.button, .lens, .name, .glyph) {
+  transition: none;
 }
 
 .button:focus-visible {
   outline-color: var(--white);
   outline-offset: -4px;
-  border-radius: 19px;
+  border-radius: 999px;
 }
 
 .lens {
+  /* 9px in the 38px row, and the same share of the phone's island */
+  --size: calc(var(--row-h) * 9 / 38);
   flex-shrink: 0;
-  width: 9px;
-  height: 9px;
+  width: var(--size);
+  height: var(--size);
   border-radius: 50%;
   background: radial-gradient(circle at 35% 35%, #8ab8ff, #1d5ad8 55%, #0a0b0f);
   box-shadow: 0 0 0 1.5px #121212;
+  /* Once the name has cleared, the lens moves to where an iPhone keeps its camera: the center of the
+     row's right end (13px is the row's left padding) */
+  translate: calc(clamp(0, (var(--docked) - 0.4) / 0.6, 1) * (100cqw - var(--row-h) / 2 - 13px - var(--size) / 2)) 0;
 }
 
 .name {
   flex: 1;
+  overflow: hidden;
   font-size: 13px;
   font-weight: 560;
   letter-spacing: 0;
   text-align: left;
   white-space: nowrap;
+}
+
+/* The name and the menu glyph clear before the lens moves (island.ts). They come back a beat after the Island
+   starts to grow. */
+.name,
+.glyph {
+  opacity: var(--label, 1);
+  transition: opacity 0.25s var(--ease-out) 0.15s;
 }
 
 .glyph {
@@ -116,9 +241,10 @@
   list-style: none;
 }
 
+/* The text lines up under the name; the pill keeps an 8px inset */
 .menu li a {
   display: block;
-  padding: 8px 12px;
+  padding: 8px 24px;
   border-radius: 14px;
   font-size: 24px;
   font-stretch: 104%;
@@ -129,25 +255,50 @@
   transition: background-color 0.2s;
 }
 
-.menu li a:hover {
-  background: rgb(255 255 255 / 0.08);
+@media (hover: hover) {
+  .menu li a:hover {
+    background: rgb(255 255 255 / 0.08);
+  }
 }
 
-.menu li a:focus-visible {
+.menu a:focus-visible {
   outline-color: var(--white);
   outline-offset: -2px;
+  border-radius: 14px;
 }
 
+/* The address, under a hairline, in the same box as the links, so its text and its focus ring line up with theirs */
 .cta {
+  position: relative;
   display: block;
-  margin: 8px 4px 0;
-  padding: 12px 8px 4px;
-  border-top: 1px solid rgb(255 255 255 / 0.12);
+  margin-top: 9px;
+  padding: 8px 24px;
+  border-radius: 14px;
   color: rgb(255 255 255 / 0.62);
   font-size: 14px;
   text-decoration: none;
 }
 
-.cta:hover {
-  color: var(--white);
+.cta::before {
+  content: '';
+  position: absolute;
+  top: -5px;
+  right: 4px;
+  left: 4px;
+  border-top: 1px solid rgb(255 255 255 / 0.12);
+}
+
+@media (hover: hover) {
+  .cta:hover {
+    color: var(--white);
+  }
+}
+
+@media (forced-colors: active) {
+  /* Bars drawn with a background vanish with the backgrounds; borders take the system's text color */
+  .glyph i {
+    height: 0;
+    border-top: 1.5px solid;
+    background: none;
+  }
 }

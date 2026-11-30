@@ -15,7 +15,6 @@
   height: 844px;
   opacity: 0;
   transform-origin: 50% 50%;
-  will-change: transform, width, height;
 }
 
 /* ---------- Phone bezel ---------- */
@@ -52,22 +51,23 @@
 
 /* ---------- Screen / window ---------- */
 .window {
+  /* How far the browser's chrome has come in: 0 on the phone, 1 once its bezel has gone (timeline.ts) */
+  --chrome: 0;
   position: absolute;
   inset: 0;
   display: flex;
   flex-direction: column;
   overflow: hidden;
   border-radius: var(--r);
-  background: #050714;
-}
-
-.device[data-surface='web'] .window,
-.device[data-surface='desktop'] .window {
-  background: #ffffff;
+  /*
+   * The window's edge and shadow come in as the bezel's go, so the shadow under the frame cross-fades. The dark glass
+   * behind the screen turns white with them: it only shows along the antialiased edge.
+   */
+  background: color-mix(in srgb, #ffffff calc(var(--chrome) * 100%), #050714);
   box-shadow:
-    0 0 0 1px rgb(21 22 26 / 0.08),
-    0 2px 4px rgb(21 22 26 / 0.04),
-    0 60px 120px -40px rgb(30 40 80 / 0.42);
+    0 0 0 1px rgb(21 22 26 / calc(0.08 * var(--chrome))),
+    0 2px 4px rgb(21 22 26 / calc(0.04 * var(--chrome))),
+    0 60px 120px -40px rgb(30 40 80 / calc(0.42 * var(--chrome)));
 }
 
 .toolbar {
@@ -80,13 +80,41 @@
   padding: 0 16px;
   overflow: hidden;
   background: linear-gradient(180deg, #f5f6f9, #eceef3);
-  border-bottom: 1px solid rgb(18 20 43 / 0.08);
+  /* Drawn inside the bar, so a bar with no height takes no room (a border always holds its 1px) */
+  box-shadow: inset 0 -1px 0 rgb(18 20 43 / 0.08);
   color: rgb(18 20 43 / 0.55);
   font-family: var(--font-ui);
+  font-weight: 400;
 }
 
-.device[data-surface='phone'] .toolbar {
-  border-bottom-color: transparent;
+/*
+ * A Mac app: the title bar is clear, and the app's columns run up through it
+ * under the traffic lights. The window paints the sidebar's tone behind the
+ * app, which is clear on the desktop, and the bar carries the column edges
+ * up: the app's 220px sidebar and 380px list (TodayApp.module.css).
+ */
+.device[data-surface='desktop'] .window {
+  background: linear-gradient(90deg, rgb(241 242 247) 220px, #ffffff 220px);
+}
+
+.device[data-surface='desktop'] .toolbar {
+  background: none;
+  box-shadow: none;
+}
+
+.device[data-surface='desktop'] .toolbar::before,
+.device[data-surface='desktop'] .toolbar::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 219px;
+  width: 1px;
+  background: rgb(18 20 43 / 0.08);
+}
+
+.device[data-surface='desktop'] .toolbar::after {
+  left: 600px;
 }
 
 .lights {
@@ -119,6 +147,13 @@
   opacity: 0.35;
 }
 
+/* So the bar balances the way Safari's does */
+.actions {
+  display: flex;
+  gap: 18px;
+  margin-left: auto;
+}
+
 .url {
   position: absolute;
   left: 50%;
@@ -137,16 +172,6 @@
   transform: translateX(-50%);
 }
 
-.windowTitle {
-  position: absolute;
-  left: 50%;
-  color: rgb(18 20 43 / 0.85);
-  font-size: 13px;
-  font-weight: 600;
-  opacity: 0;
-  transform: translateX(-50%);
-}
-
 .content {
   position: relative;
   flex: 1;
@@ -158,13 +183,32 @@
   inset: 0;
   z-index: 2;
   opacity: 0;
-  clip-path: inset(357px 206px 425px 122px round 14px);
+  /* The Today icon's rect (geometry.ts); the app opens out of it */
+  clip-path: inset(358px 206px 424px 122px round 13.87px);
 }
 
 .appInner {
   position: absolute;
   inset: 0;
-  transform-origin: 153px 388px;
+  transform-origin: var(--today-origin);
+}
+
+/* A touch, drawn the way iOS screen recordings show one */
+.touch {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 6;
+  width: 40px;
+  height: 40px;
+  margin: -20px 0 0 -20px;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.6);
+  box-shadow:
+    0 0 0 1px rgb(18 20 43 / 0.18),
+    0 2px 8px rgb(18 20 43 / 0.2);
+  opacity: 0;
+  pointer-events: none;
 }
 
 /* ---------- Phone chrome ---------- */
@@ -196,55 +240,50 @@
 
 .island {
   position: absolute;
-  top: 11px;
+  top: var(--island-top);
   left: 50%;
   z-index: 8;
-  width: 124px;
-  height: 36px;
-  margin-left: -62px;
-  border-radius: 20px;
+  width: var(--island-w);
+  height: var(--island-h);
+  border-radius: calc(var(--island-h) / 2);
   background: #000;
+  transform: translateX(-50%);
 }
 
 /* ---------- Home screen ---------- */
 .home {
   position: absolute;
   inset: 0;
-  /* The same daybreak as the lock screen */
-  background:
-    radial-gradient(46% 22% at 104% 66%, #ff7b5f, transparent 70%),
-    radial-gradient(60% 26% at 96% 98%, #ffc351, transparent 70%),
-    radial-gradient(54% 24% at 78% 70%, #fff1df, transparent 70%),
-    radial-gradient(60% 40% at 0% 52%, #88c6ff, transparent 70%),
-    linear-gradient(180deg, #1b57de 0%, #3588ff 58%, #3a8cff 100%);
+  /* The same morning as the lock screen, with the sun behind the dock */
+  background: var(--home-sky);
   color: #fff;
   font-family: var(--font-ui);
-  transform-origin: 153px 388px;
+  font-weight: 400;
+  transform-origin: var(--today-origin);
 }
 
 .homeWidget {
   position: absolute;
-  top: 66px;
-  left: 26px;
-  width: 338px;
-  height: 159.6px;
+  top: var(--widget-y);
+  left: var(--widget-x);
+  width: calc(360px * var(--widget-scale));
+  height: calc(170px * var(--widget-scale));
 }
 
 .homeWidgetScale {
   width: 360px;
   height: 170px;
-  transform: scale(0.9389);
+  transform: scale(var(--widget-scale));
   transform-origin: 0 0;
 }
 
 .grid {
   position: absolute;
-  top: 252px;
-  left: 27px;
-  right: 27px;
+  top: var(--grid-top);
+  left: var(--grid-left);
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  row-gap: 22px;
+  grid-template-columns: repeat(4, var(--grid-column));
+  row-gap: var(--grid-row-gap);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -254,13 +293,24 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
+  gap: var(--grid-label-gap);
   font-size: 12px;
   font-weight: 500;
   letter-spacing: -0.01em;
   text-shadow: 0 1px 3px rgb(0 0 0 / 0.25);
 }
 
+.iconPress {
+  display: block;
+  line-height: 0;
+}
+
+.gridLabel {
+  height: var(--grid-label);
+  line-height: var(--grid-label);
+}
+
+/* Tinted, not frosted: over the smooth sky a blur would show nothing and keep layers in the device at rest */
 .search {
   position: absolute;
   left: 50%;
@@ -270,7 +320,7 @@
   gap: 6px;
   padding: 7px 14px;
   border-radius: 999px;
-  background: rgb(255 255 255 / 0.18);
+  background: rgb(12 30 80 / 0.2);
   font-size: 13px;
   font-weight: 600;
   transform: translateX(-50%);
@@ -291,9 +341,20 @@
 }
 
 .dockIcon {
+  position: relative;
   display: grid;
   place-items: center;
   width: 62px;
   height: 62px;
+  overflow: hidden;
   border-radius: 14px;
+}
+
+/* The same light across the top that every app icon gets (AppIcon) */
+.dockIcon::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.16) 0%, rgb(255 255 255 / 0) 48%);
 }

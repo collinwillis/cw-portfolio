@@ -42,3 +42,8 @@
   height: 58%;
   color: var(--white);
 }
+
+.today {
+  width: 62%;
+  height: 62%;
+}

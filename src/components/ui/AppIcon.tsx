@@ -19,7 +19,8 @@ const LOGO_SCALE: Partial<Record<IconId, number>> = { taxact: 0.9, american: 0.6
 
 export default function AppIcon({ id, size = 40, className, label }: AppIconProps) {
   const brand = id === 'today' ? null : brands[id];
-  const tile = brand?.tile ?? 'linear-gradient(160deg, #4b95ff, #1d5ad8)';
+  // Today, the demo app, is a white tile with an azure check: the same check its tasks get when done.
+  const tile = brand?.tile ?? '#ffffff';
   const style = {
     '--s': `${size}px`,
     '--tile': tile,
@@ -63,11 +64,18 @@ function Glyph({ id }: { id: IconId }) {
       </svg>
     );
   }
-  // Today: the example app the stage walks across phone, browser and desktop.
+  // Today: the demo app the stage walks across phone, browser and desktop.
   return (
-    <svg viewBox="0 0 24 24" className={styles.glyph} fill="none" aria-hidden>
-      <circle cx="12" cy="12" r="8.2" stroke="currentColor" strokeWidth="2" />
-      <path d="m8.4 12.2 2.4 2.4 4.8-5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+    <svg viewBox="0 0 24 24" className={styles.today} aria-hidden>
+      <circle cx="12" cy="12" r="10" fill="#2f7bf6" />
+      <path
+        d="m7.6 12.3 3 3 5.9-6.2"
+        fill="none"
+        stroke="#fff"
+        strokeWidth="2.3"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
     </svg>
   );
 }

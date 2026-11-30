@@ -39,3 +39,12 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Reference material, not part of the site
+jeton/
+
+# Pages saved from other sites for reference, and captures of this one
+/jetonmobile.html
+/old.html
+/testimonials_*.html
+/nf.html

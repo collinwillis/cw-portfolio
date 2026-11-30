@@ -1,6 +1,9 @@
-import type { CSSProperties, ReactNode } from 'react';
+'use client';
+
+import { useState, type CSSProperties, type ReactNode } from 'react';
 import AppIcon from '@/src/components/ui/AppIcon';
-import type { BrandId } from '@/src/content/site';
+import { brands, productName, type BrandId } from '@/src/content/site';
+import { formatClock, useNow } from '@/src/lib/hooks';
 import styles from './Widgets.module.css';
 
 /**
@@ -24,14 +27,12 @@ function Widget({
   kind,
   variant = 'light',
   brand,
-  name,
   aside,
   children,
 }: {
   kind: 'small' | 'medium';
   variant?: 'light' | 'navy' | 'deep';
   brand: BrandId;
-  name: string;
   aside?: ReactNode;
   children: ReactNode;
 }) {
@@ -39,7 +40,8 @@ function Widget({
     <div className={styles.widget} data-kind={kind} data-variant={variant}>
       <div className={styles.header}>
         <AppIcon id={brand} size={20} />
-        <span className={styles.app}>{name}</span>
+        {/* The app's short name, as its icon is labeled on the home screen */}
+        <span className={styles.app}>{brands[brand].label}</span>
         {aside ? <span className={styles.aside}>{aside}</span> : null}
       </div>
       {children}
@@ -91,7 +93,7 @@ function WindowCard({ title, children }: { title: string; children: ReactNode })
 
 export function HenriWidget() {
   return (
-    <Widget kind="medium" brand="henri" name="Henri" aside="now">
+    <Widget kind="medium" brand="henri">
       <p className={styles.greeting}>Welcome home</p>
       <div className={styles.chips}>
         <span className={styles.chip} data-primary>
@@ -105,15 +107,55 @@ export function HenriWidget() {
         </span>
       </div>
       <p className={styles.footnote}>
-        <CheckIcon /> December rent is paid
+        <CheckIcon /> Rent is paid
       </p>
     </Widget>
   );
 }
 
+/**
+ * The flight's day on the visitor's clock, in minutes after midnight: the first departure of the morning and the last
+ * of the night. It boards half an hour before it leaves and lands in Los Angeles 1:21 later, on the local clock.
+ */
+const FLIGHT = { first: 6 * 60, last: 22 * 60 + 30, boards: 30, lands: 81 };
+
+/**
+ * It leaves on the first five-minute mark at least 50 minutes from now, so the lock screen's gate change ('now') is
+ * for a flight that boards in about 20 minutes. Late at night it's the first flight of the morning.
+ */
+function departure(now: Date) {
+  const next = Math.ceil((now.getHours() * 60 + now.getMinutes() + 50) / 5) * 5;
+  return next > FLIGHT.last ? 24 * 60 + FLIGHT.first : Math.max(next, FLIGHT.first);
+}
+
+/**
+ * The flight follows the visitor's clock, like every other time on the page. It's set by the first minute the page
+ * sees and then holds, as a real flight does. Until the clock is known (the server's render and hydration), it shows
+ * the morning flight.
+ */
+function useFlight() {
+  const now = useNow();
+  const [departs, setDeparts] = useState<number | null>(null);
+  // State adjusted while rendering (React's pattern for state that follows a value), so no frame shows the placeholder.
+  if (now && departs === null) setDeparts(departure(now));
+  if (!now || departs === null) return { departs: '9:41 AM', lands: '11:02 AM', boards: '9:10' };
+  // Counted on the wall clock from midnight, so a daylight-saving change never shifts a time.
+  const at = (minutes: number) => {
+    const date = new Date(now);
+    date.setHours(0, minutes, 0, 0);
+    return date;
+  };
+  return {
+    departs: formatClock(at(departs), true),
+    lands: formatClock(at(departs + FLIGHT.lands), true),
+    boards: formatClock(at(departs - FLIGHT.boards)),
+  };
+}
+
 export function AmericanWidget() {
+  const flight = useFlight();
   return (
-    <Widget kind="medium" variant="navy" brand="american" name="American" aside={<span className={styles.onTime}>On time</span>}>
+    <Widget kind="medium" variant="navy" brand="american" aside={<span className={styles.onTime}>On time</span>}>
       <div className={styles.route}>
         <span className={styles.code}>DFW</span>
         <span className={styles.path} aria-hidden>
@@ -124,8 +166,8 @@ export function AmericanWidget() {
         <span className={styles.code}>LAX</span>
       </div>
       <div className={styles.times}>
-        <span>9:41 AM</span>
-        <span>11:02 AM</span>
+        <span>{flight.departs}</span>
+        <span>{flight.lands}</span>
       </div>
       <div className={styles.meta}>
         <span>
@@ -135,7 +177,7 @@ export function AmericanWidget() {
           Seat <b>12A</b>
         </span>
         <span>
-          Boards <b>9:10</b>
+          Boards <b>{flight.boards}</b>
         </span>
       </div>
     </Widget>
@@ -144,7 +186,7 @@ export function AmericanWidget() {
 
 export function TaxActWidget() {
   return (
-    <Widget kind="small" variant="deep" brand="taxact" name="TaxAct">
+    <Widget kind="small" variant="deep" brand="taxact">
       <p className={styles.label}>Federal refund</p>
       <p className={styles.value}>$3,247</p>
       <div className={styles.steps} aria-hidden>
@@ -175,7 +217,7 @@ export function FredCard() {
             <stop offset="1" stopColor="#2f7bf6" stopOpacity="0" />
           </linearGradient>
         </defs>
-        {[23, 46, 69].map((y) => (
+        {[23, 46, 69].map(y => (
           <line key={y} x1="0" x2="340" y1={y} y2={y} stroke="#11132e" strokeOpacity="0.07" />
         ))}
         <path
@@ -202,7 +244,8 @@ export function FredCard() {
 
 export function ConsumerCard() {
   return (
-    <BrowserCard address="Loan application">
+    // TODO: the product's real address, once its name is confirmed in site.ts. A page title takes no padlock.
+    <BrowserCard address="Loan application" secure={false}>
       <div className={styles.seriesRow}>
         <div>
           <p className={styles.label}>Your home loan</p>
@@ -222,7 +265,7 @@ export function ConsumerCard() {
           <b>30 years</b>Term
         </span>
         <span>
-          <b>$2,616</b>Monthly
+          <b>$2,617</b>Monthly
         </span>
       </div>
     </BrowserCard>
@@ -233,18 +276,18 @@ export function BilfingerWindow() {
   const rows = [
     { id: 'WO-1187', task: 'Pump inspection', status: 'In progress', tone: 'active' },
     { id: 'WO-1186', task: 'Valve replacement', status: 'Scheduled', tone: 'idle' },
-    { id: 'WO-1185', task: 'Heat exchanger clean', status: 'Done', tone: 'done' },
-    { id: 'WO-1184', task: 'Scaffold permit', status: 'Done', tone: 'done' },
+    { id: 'WO-1185', task: 'Heat exchanger cleaning', status: 'Done', tone: 'done' },
+    { id: 'WO-1184', task: 'Scaffold build', status: 'Done', tone: 'done' },
   ];
   return (
-    <WindowCard title="Work orders">
+    <WindowCard title={productName('bilfinger')}>
       <div className={styles.toolbar}>
         <AppIcon id="bilfinger" size={16} />
         <span className={styles.toolbarTitle}>Unit 4 turnaround</span>
         <span className={styles.toolbarMeta}>87% complete</span>
       </div>
       <ul className={styles.table}>
-        {rows.map((row) => (
+        {rows.map(row => (
           <li key={row.id}>
             <span className={styles.mono}>{row.id}</span>
             <span className={styles.task}>{row.task}</span>
@@ -277,7 +320,13 @@ function KeyIcon() {
   return (
     <svg viewBox="0 0 16 16" className={styles.glyph} aria-hidden>
       <circle cx="5.5" cy="8" r="3" fill="none" stroke="currentColor" strokeWidth="1.6" />
-      <path d="M8.5 8h6M12.5 8v2.5M14.5 8v2" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+      <path
+        d="M8.5 8h6M12.5 8v2.5M14.5 8v2"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+      />
     </svg>
   );
 }
@@ -295,7 +344,13 @@ function GuestIcon() {
   return (
     <svg viewBox="0 0 16 16" className={styles.glyph} aria-hidden>
       <circle cx="8" cy="5.5" r="2.6" fill="none" stroke="currentColor" strokeWidth="1.5" />
-      <path d="M3 14c.6-2.6 2.6-4 5-4s4.4 1.4 5 4" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+      <path
+        d="M3 14c.6-2.6 2.6-4 5-4s4.4 1.4 5 4"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+      />
     </svg>
   );
 }
@@ -304,7 +359,14 @@ function CheckIcon() {
   return (
     <svg viewBox="0 0 16 16" className={styles.glyph} aria-hidden>
       <circle cx="8" cy="8" r="7" fill="#1fb57a" />
-      <path d="m5 8.2 2 2 4-4.2" fill="none" stroke="#fff" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+      <path
+        d="m5 8.2 2 2 4-4.2"
+        fill="none"
+        stroke="#fff"
+        strokeWidth="1.7"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
     </svg>
   );
 }
