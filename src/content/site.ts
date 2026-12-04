@@ -269,3 +269,20 @@ export const notFoundPage = {
   /** Links to the home page, where the story starts. */
   home: 'Back to the start',
 };
+
+/**
+ * The privacy notice for Jarvis Replies (app/privacy/page.tsx), the small tool on Collin's Mac that turns emails still
+ * waiting on a reply into Todoist reminders. Google's sign-in screen links here.
+ */
+export const privacyPage = {
+  /** The browser tab's title. */
+  title: `Privacy · Jarvis Replies · ${profile.name}`,
+  heading: 'Jarvis Replies',
+  paragraphs: [
+    'Jarvis Replies is a personal tool that runs on Collin’s own Mac, for his own email. It isn’t offered to anyone else.',
+    'With permission, it reads the labels on Gmail messages and who sent each one and when. It never reads what an email says, and it can’t send, change or delete mail.',
+    'What it reads stays on that Mac, except a “Reply to …” reminder with the sender’s name, which goes to Collin’s own Todoist.',
+    'Nothing is sold, shared or used for ads. Access can be removed at any time from the Google Account’s Security page, under third-party connections.',
+  ],
+  home: 'Back to the start',
+};

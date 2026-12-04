@@ -1,0 +1,44 @@
+/* A few plain lines on paper, like the not-found page (app/globals.css, .not-found) */
+.page {
+  display: grid;
+  align-content: center;
+  row-gap: 20px;
+  min-height: 100svh;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 96px var(--gutter);
+  background: var(--paper);
+}
+
+.heading {
+  color: var(--ink);
+  font-size: var(--text-display);
+}
+
+.text {
+  color: var(--ink);
+  font-size: var(--text-base);
+  line-height: 1.5;
+}
+
+/* Like the links in Work: azure, underlined under a hovering pointer */
+.home {
+  justify-self: start;
+  margin-top: 8px;
+  color: var(--azure-deep);
+  font-size: var(--text-base);
+  font-weight: 500;
+  text-decoration-line: none;
+  text-underline-offset: 3px;
+}
+
+@media (hover: hover) {
+  .home:hover {
+    text-decoration-line: underline;
+  }
+}
+
+/* Overscroll shows paper too, not the sky the story opens and closes on */
+:global(html):has(.page) {
+  background: var(--paper);
+}
